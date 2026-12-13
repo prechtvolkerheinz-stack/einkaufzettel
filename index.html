@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#00458b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Einkaufszettel" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Unser Einkaufszettel – Aldi Nord &amp; Kaufland</title>
+  <style>
+    :root {
+      --accent: #00458b;
+      --accent-soft: #e8f1fb;
+      --accent-dark: #002f60;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    body.store-kaufland {
+      --accent: #c8102e;
+      --accent-soft: #fdecef;
+      --accent-dark: #970b22;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #e5eaf0;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 36px rgba(15, 23, 42, 0.14);
+      position: relative;
+    }
+
+    /* Header */
+    header {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      transition: background 0.25s ease;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .app-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Store Switcher */
+    .store-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .store-tab {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .store-tab.active {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .store-tab.active .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Content */
+    main {
+      padding: 14px 14px 90px;
+      flex: 1;
+    }
+
+    /* Add Item Card */
+    .add-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-qty {
+      width: 68px;
+      padding: 12px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .input-name {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .input-qty:focus, .input-name:focus, .select-cat:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .add-subrow {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .select-cat {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.92rem;
+      background: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-add:hover, .btn-add:active {
+      background: var(--accent-dark);
+    }
+
+    /* Quick Chips */
+    .quick-wrap {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover, .quick-chip:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Progress Bar */
+    .progress-bar-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 2px 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: #dce3ec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Category Section */
+    .cat-section {
+      background: var(--card);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .cat-header {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cat-step {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    /* Item Row */
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row:active {
+      background: #f1f5f9;
+    }
+
+    .checkbox-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid #cbd5e1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: #ffffff;
+      transition: all 0.15s ease;
+    }
+
+    .item-row.checked .checkbox-circle {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .item-text {
+      flex: 1;
+      font-size: 1.12rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .item-qty {
+      display: inline-block;
+      background: #eef2f6;
+      color: var(--accent-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-right: 7px;
+    }
+
+    .item-row.checked .item-text {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .item-row.checked .item-qty {
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.25rem;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .btn-del:hover {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+
+    /* Checked Section */
+    .done-section {
+      margin-top: 18px;
+    }
+
+    .done-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .done-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .btn-clear-done {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Empty State */
+    .empty-box {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+    }
+
+    .empty-box .emoji {
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .btn-bottom {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-bottom.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Modal for Route Sorting */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      max-height: 84vh;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      padding: 15px 16px;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+    }
+
+    .modal-hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+
+    .route-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 7px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .route-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      margin-right: 6px;
+    }
+
+    .route-arrows {
+      display: flex;
+      gap: 5px;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .arrow-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .modal-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-top">
+        <div class="app-title">🛒 Unser Einkaufszettel</div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btnRoute" title="Laufreihenfolge anpassen">↕️ Route</button>
+        </div>
+      </div>
+      <div class="store-tabs">
+        <button class="store-tab active" data-store="aldi" id="tabAldi">
+          Aldi Nord <span class="badge" id="badgeAldi">0</span>
+        </button>
+        <button class="store-tab" data-store="kaufland" id="tabKaufland">
+          Kaufland <span class="badge" id="badgeKaufland">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Artikel hinzufügen -->
+      <section class="add-card">
+        <div class="add-row">
+          <input type="text" id="inputQty" class="input-qty" placeholder="Menge" aria-label="Menge" />
+          <input type="text" id="inputName" class="input-name" placeholder="Was brauchen wir? (z. B. Milch)" aria-label="Artikel" />
+        </div>
+        <div class="add-subrow">
+          <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
+          <button class="btn-add" id="btnAdd">+ Drauf</button>
+        </div>
+        <div class="quick-wrap" id="quickChips"></div>
+      </section>
+
+      <!-- Fortschritt -->
+      <div class="progress-bar-box" id="progressBox" style="display:none;">
+        <span id="progressText">0 von 0 im Wagen</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Einkaufsliste nach Laufroute -->
+      <div id="listContainer"></div>
+
+      <!-- Abgehakte Artikel -->
+      <section class="done-section" id="doneSection" style="display:none;">
+        <div class="done-header">
+          <span class="done-title" id="doneTitle">✅ Im Wagen</span>
+          <button class="btn-clear-done" id="btnClearDone">Erledigte leeren</button>
+        </div>
+        <div class="cat-section" id="doneContainer"></div>
+      </section>
+    </main>
+
+    <div class="bottom-bar">
+      <button class="btn-bottom" id="btnRouteBottom">↕️ Laufroute ändern</button>
+      <button class="btn-bottom primary" id="btnShare">📤 Liste senden</button>
+    </div>
+  </div>
+
+  <!-- Modal: Laufroute sortieren -->
+  <div class="modal-backdrop" id="routeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="routeModalTitle">Laufroute – Aldi Nord</h2>
+        <button class="icon-btn" id="btnCloseRoute">Fertig</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">
+          Schiebe die Abteilungen mit den Pfeilen genau in die Reihenfolge, wie du vom <strong>Eingang bis zur Kasse</strong> durch den Laden gehst.
+        </p>
+        <div id="routeList"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-add" id="btnCloseRouteFoot">Speichern &amp; Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Kopiert!</div>
+
+  <script>
+    // Standard-Abteilungen (Volkers echte Aldi-Nord-Laufroute & Kaufland-Entwurf)
+    const DEFAULT_ROUTES = {
+      aldi: [
+        { id: "pfand", name: "♻️ Pfand" },
+        { id: "obst", name: "🍎 Obst, Gemüse & Frische Insel" },
+        { id: "gewuerze_eier", name: "🥚 Gewürze & Eier" },
+        { id: "backwaren", name: "🥖 Backshop & Brot / Gebäck" },
+        { id: "kaffee_suesses", name: "☕ Tee, Kaffee & Süßwaren" },
+        { id: "frische_kuehlung", name: "🥗 Frische-Kühlung" },
+        { id: "fleisch", name: "🥩 Fleisch" },
+        { id: "grundnahrung", name: "🍝 Grundnahrung" },
+        { id: "wurst", name: "🥓 Wurst" },
+        { id: "zucker_mehl_milch", name: "🥛 Zucker, Mehl, Milch, Margarine & Weine" },
+        { id: "molkerei", name: "🧀 Molkereiprodukte" },
+        { id: "tiefkuehl", name: "❄️ Tiefkühlware / Eis" },
+        { id: "getraenke", name: "🥤 Getränke" },
+        { id: "hygiene_tier", name: "🐾 Hygieneartikel & Tiernahrung" },
+        { id: "drogerie_snacks", name: "🧻 Drogerie, Snacks & Alkohol" },
+        { id: "aktionen", name: "🏷️ Aktionswaren" },
+        { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
+      ],
+      kaufland: [
+        { id: "obst", name: "🍎 Obst & Gemüse" },
+        { id: "backwaren", name: "🥖 Backwaren & Brot" },
+        { id: "kuehlregal", name: "🧀 Käse, Wurst & Molkerei" },
+        { id: "fleisch", name: "🥩 Fleisch & Geflügel" },
+        { id: "vorrat", name: "🍝 Grundnahrungsmittel & Konserven" },
+        { id: "fruehstueck", name: "☕ Kaffee, Tee & Frühstück" },
+        { id: "snacks", name: "🍫 Süßes & Knabberkram" },
+        { id: "tiefkuehl", name: "❄️ Tiefkühlkost" },
+        { id: "drogerie", name: "🧻 Drogerie & Haushalt" },
+        { id: "getraenke", name: "🥤 Getränke" },
+        { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
+      ]
+    };
+
+    // Automatische Kategorie-Erkennung nach Stichwörtern (pro Laden passend)
+    const KEYWORDS = {
+      pfand: ["pfand", "leergut", "pfandflasche"],
+      obst: ["apfel", "äpfel", "banane", "tomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter", "frische insel"],
+      gewuerze_eier: ["eier", "ei ", "gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi"],
+      backwaren: ["brot", "brötchen", "toast", "croissant", "baguette", "kuchen", "brezel", "hörnchen", "gebäck", "backshop"],
+      kaffee_suesses: ["kaffee", "tee", "schokolade", "kekse", "gummibärchen", "pralinen", "spekulatius", "waffel", "riegel", "bonbon", "kakao", "marmelade", "honig", "nutella", "filter"],
+      frische_kuehlung: ["frisch", "fertigsalat", "smoothie", "wrap", "sandwich", "antipasti", "hummus", "fisch", "lachs"],
+      fleisch: ["fleisch", "hack", "hähnchen", "pute", "schnitzel", "steak", "bratwurst", "gulasch", "kotelett", "geschnetzeltes"],
+      grundnahrung: ["nudel", "spaghetti", "reis", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "senf", "ketchup", "mayo", "linsen", "bohnen", "erbsen", "pesto", "müsli", "haferflocken", "cornflakes"],
+      wurst: ["wurst", "schinken", "salami", "aufschnitt", "mortadella", "leberwurst", "fleischwurst", "würstchen", "bockwurst", "mettwurst", "speck", "bacon"],
+      zucker_mehl_milch: ["zucker", "mehl", "milch", "h-milch", "hafermilch", "margarine", "wein", "rotwein", "weißwein", "sekt", "prosecco", "backpulver", "vanillezucker"],
+      molkerei: ["butter", "käse", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "hefe", "gouda", "camembert", "kefir", "buttermilch"],
+      tiefkuehl: ["pizza", "pommes", "eis", "tiefkühl", "tk", "spinat", "fischstäbchen", "flammkuchen", "gemüsemix", "tk-"],
+      getraenke: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite"],
+      hygiene_tier: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "taschentücher", "hygiene", "binden", "tampon", "feuchttücher", "katzenfutter", "hundefutter", "tiernahrung", "katzenstreu", "leckerli"],
+      drogerie_snacks: ["waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "alufolie", "backpapier", "chips", "nüsse", "salzstangen", "flips", "popcorn", "schnaps", "wodka", "rum", "gin", "likör", "alkohol"],
+      aktionen: ["aktion", "angebot", "non-food"],
+      // Kaufland-spezifische Kategorien
+      kuehlregal: ["milch", "butter", "käse", "joghurt", "quark", "sahne", "wurst", "schinken", "salami", "aufschnitt", "eier", "margarine", "frischkäse", "mozzarella", "schmand", "pudding", "hefe"],
+      vorrat: ["nudel", "spaghetti", "reis", "mehl", "zucker", "salz", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "brühe", "senf", "ketchup", "mayo", "gewürz", "linsen", "bohnen", "erbsen", "pesto"],
+      fruehstueck: ["kaffee", "tee", "marmelade", "honig", "nutella", "müsli", "haferflocken", "cornflakes", "kakao", "filter"],
+      snacks: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel"],
+      drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "alufolie", "backpapier"]
+    };
+
+    // Schnell-Auswahl (Stamm-Artikel)
+    const QUICK_ITEMS = [
+      "Milch", "Butter", "Brot", "Eier", "Käse", "Wurst", "Äpfel", "Tomaten", "Kaffee", "Wasser", "Toilettenpapier"
+    ];
+
+    // Beispiel-Einträge beim allerersten Start zum Ausprobieren
+    const DEMO_ITEMS = {
+      aldi: [
+        { id: 1, name: "Äpfel", qty: "1 Netz", cat: "obst", done: false },
+        { id: 2, name: "Eier", qty: "10er", cat: "gewuerze_eier", done: false },
+        { id: 3, name: "Brot", qty: "1x", cat: "backwaren", done: false },
+        { id: 4, name: "Milch", qty: "2x", cat: "zucker_mehl_milch", done: false },
+        { id: 5, name: "Toilettenpapier", qty: "1x", cat: "hygiene_tier", done: false }
+      ],
+      kaufland: [
+        { id: 101, name: "Kaffee", qty: "1x", cat: "fruehstueck", done: false },
+        { id: 102, name: "Gurke", qty: "1x", cat: "obst", done: false },
+        { id: 103, name: "Nudeln", qty: "2x", cat: "vorrat", done: false }
+      ]
+    };
+
+    const STORAGE_KEY = "volker_ise_einkaufszettel_v2";
+
+    let state = loadState();
+    let currentStore = state.lastStore || "aldi";
+    let manualCatSelected = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.items && parsed.routes) return parsed;
+        }
+      } catch (e) {}
+      return {
+        lastStore: "aldi",
+        routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
+        items: JSON.parse(JSON.stringify(DEMO_ITEMS))
+      };
+    }
+
+    function saveState() {
+      state.lastStore = currentStore;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function guessCategory(text) {
+      const lower = text.toLowerCase();
+      const validIds = new Set(state.routes[currentStore].map(c => c.id));
+      for (const [catId, words] of Object.entries(KEYWORDS)) {
+        if (!validIds.has(catId)) continue;
+        if (words.some(w => lower.includes(w))) {
+          return catId;
+        }
+      }
+      return "sonstiges";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function updateStoreTheme() {
+      document.body.classList.toggle("store-kaufland", currentStore === "kaufland");
+      document.getElementById("tabAldi").classList.toggle("active", currentStore === "aldi");
+      document.getElementById("tabKaufland").classList.toggle("active", currentStore === "kaufland");
+    }
+
+    function populateCatSelect() {
+      const sel = document.getElementById("selectCat");
+      const currentVal = sel.value;
+      sel.innerHTML = "";
+      state.routes[currentStore].forEach((cat, idx) => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = `${idx + 1}. ${cat.name}`;
+        sel.appendChild(opt);
+      });
+      if (currentVal && state.routes[currentStore].some(c => c.id === currentVal)) {
+        sel.value = currentVal;
+      } else {
+        sel.value = "sonstiges";
+      }
+    }
+
+    function renderQuickChips() {
+      const wrap = document.getElementById("quickChips");
+      wrap.innerHTML = "";
+      QUICK_ITEMS.forEach(name => {
+        const btn = document.createElement("button");
+        btn.className = "quick-chip";
+        btn.textContent = "+ " + name;
+        btn.addEventListener("click", () => {
+          addItem(name, "", guessCategory(name));
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function addItem(name, qty, catId) {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      state.items[currentStore].push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: trimmed,
+        qty: qty.trim(),
+        cat: catId || guessCategory(trimmed),
+        done: false
+      });
+      saveState();
+      renderAll();
+    }
+
+    function toggleItem(id) {
+      const item = state.items[currentStore].find(i => i.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderAll();
+    }
+
+    function deleteItem(id, e) {
+      e.stopPropagation();
+      state.items[currentStore] = state.items[currentStore].filter(i => i.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function createItemRow(item) {
+      const row = document.createElement("div");
+      row.className = "item-row" + (item.done ? " checked" : "");
+      row.addEventListener("click", () => toggleItem(item.id));
+
+      const circle = document.createElement("div");
+      circle.className = "checkbox-circle";
+      circle.textContent = item.done ? "✓" : "";
+
+      const text = document.createElement("div");
+      text.className = "item-text";
+      if (item.qty) {
+        const q = document.createElement("span");
+        q.className = "item-qty";
+        q.textContent = item.qty;
+        text.appendChild(q);
+      }
+      text.appendChild(document.createTextNode(item.name));
+
+      const del = document.createElement("button");
+      del.className = "btn-del";
+      del.title = "Löschen";
+      del.textContent = "×";
+      del.addEventListener("click", (e) => deleteItem(item.id, e));
+
+      row.appendChild(circle);
+      row.appendChild(text);
+      row.appendChild(del);
+      return row;
+    }
+
+    function renderAll() {
+      updateStoreTheme();
+      populateCatSelect();
+
+      // Badges
+      document.getElementById("badgeAldi").textContent = state.items.aldi.filter(i => !i.done).length;
+      document.getElementById("badgeKaufland").textContent = state.items.kaufland.filter(i => !i.done).length;
+
+      const items = state.items[currentStore];
+      const openItems = items.filter(i => !i.done);
+      const doneItems = items.filter(i => i.done);
+
+      // Progress
+      const pBox = document.getElementById("progressBox");
+      if (items.length > 0) {
+        pBox.style.display = "flex";
+        document.getElementById("progressText").textContent = `${doneItems.length} von ${items.length} im Wagen`;
+        document.getElementById("progressFill").style.width = `${Math.round((doneItems.length / items.length) * 100)}%`;
+      } else {
+        pBox.style.display = "none";
+      }
+
+      // Open Items grouped by store walking route
+      const listContainer = document.getElementById("listContainer");
+      listContainer.innerHTML = "";
+
+      if (openItems.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.innerHTML = items.length > 0
+          ? `<div class="emoji">🎉</div><strong>Alles eingepackt!</strong><br>Du kannst direkt zur Kasse gehen.`
+          : `<div class="emoji">📝</div><strong>Noch nichts auf dem Zettel</strong><br>Tippe oben einfach Artikel ein oder nutze die Schnell-Knöpfe.`;
+        listContainer.appendChild(empty);
+      } else {
+        const route = state.routes[currentStore];
+        route.forEach((cat, idx) => {
+          const catItems = openItems.filter(i => i.cat === cat.id);
+          if (catItems.length === 0) return;
+
+          const sec = document.createElement("section");
+          sec.className = "cat-section";
+
+          const head = document.createElement("div");
+          head.className = "cat-header";
+          head.innerHTML = `<span>${cat.name}</span><span class="cat-step">Station ${idx + 1}</span>`;
+          sec.appendChild(head);
+
+          catItems.forEach(item => sec.appendChild(createItemRow(item)));
+          listContainer.appendChild(sec);
+        });
+      }
+
+      // Done Items
+      const doneSec = document.getElementById("doneSection");
+      const doneCont = document.getElementById("doneContainer");
+      doneCont.innerHTML = "";
+      if (doneItems.length > 0) {
+        doneSec.style.display = "block";
+        document.getElementById("doneTitle").textContent = `✅ Im Wagen (${doneItems.length})`;
+        doneItems.forEach(item => doneCont.appendChild(createItemRow(item)));
+      } else {
+        doneSec.style.display = "none";
+      }
+    }
+
+    // Route Modal
+    function openRouteModal() {
+      const storeLabel = currentStore === "aldi" ? "Aldi Nord" : "Kaufland";
+      document.getElementById("routeModalTitle").textContent = `Laufroute – ${storeLabel}`;
+      renderRouteModalList();
+      document.getElementById("routeModal").classList.add("open");
+    }
+
+    function renderRouteModalList() {
+      const box = document.getElementById("routeList");
+      box.innerHTML = "";
+      const route = state.routes[currentStore];
+      route.forEach((cat, idx) => {
+        const row = document.createElement("div");
+        row.className = "route-item";
+
+        const label = document.createElement("div");
+        label.innerHTML = `<span class="route-num">${idx + 1}</span>${cat.name}`;
+
+        const arrows = document.createElement("div");
+        arrows.className = "route-arrows";
+
+        const up = document.createElement("button");
+        up.className = "arrow-btn";
+        up.textContent = "↑";
+        up.disabled = idx === 0;
+        up.addEventListener("click", () => {
+          [route[idx - 1], route[idx]] = [route[idx], route[idx - 1]];
+          saveState();
+          renderRouteModalList();
+          renderAll();
+        });
+
+        const down = document.createElement("button");
+        down.className = "arrow-btn";
+        down.textContent = "↓";
+        down.disabled = idx === route.length - 1;
+        down.addEventListener("click", () => {
+          [route[idx + 1], route[idx]] = [route[idx], route[idx + 1]];
+          saveState();
+          renderRouteModalList();
+          renderAll();
+        });
+
+        arrows.appendChild(up);
+        arrows.appendChild(down);
+        row.appendChild(label);
+        row.appendChild(arrows);
+        box.appendChild(row);
+      });
+    }
+
+    function closeRouteModal() {
+      document.getElementById("routeModal").classList.remove("open");
+    }
+
+    // URL-Import: Wenn ein geteilter Zettel per Link (z. B. über WhatsApp) geöffnet wird
+    function encodeShareData(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeShareData(str) {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function checkIncomingSharedList() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get("zettel");
+        if (!raw) return;
+        const data = decodeShareData(raw);
+        if (!data || !Array.isArray(data.items)) return;
+
+        const targetStore = data.store === "kaufland" ? "kaufland" : "aldi";
+        currentStore = targetStore;
+        const validIds = new Set(state.routes[targetStore].map(c => c.id));
+
+        const imported = data.items.map((it, idx) => {
+          const name = String(it.n || "").trim();
+          const qty = String(it.q || "").trim();
+          const cat = validIds.has(it.c) ? it.c : guessCategory(name);
+          return {
+            id: Date.now() + idx,
+            name,
+            qty,
+            cat,
+            done: false
+          };
+        }).filter(it => it.name);
+
+        if (imported.length > 0) {
+          state.items[targetStore] = imported;
+          saveState();
+          // URL sauber aufräumen, damit ein Neuladen nichts doppelt lädt
+          const cleanUrl = window.location.origin + window.location.pathname;
+          window.history.replaceState({}, document.title, cleanUrl);
+          setTimeout(() => showToast(`✅ Zettel geladen (${imported.length} Artikel)!`), 300);
+        }
+      } catch (e) {}
+    }
+
+    // Share / Send sorted list (mit direktem App-Link auf GitHub Pages!)
+    function shareList() {
+      const storeLabel = currentStore === "aldi" ? "Aldi Nord" : "Kaufland";
+      const openItems = state.items[currentStore].filter(i => !i.done);
+      if (openItems.length === 0) {
+        showToast("Die Liste ist gerade leer.");
+        return;
+      }
+
+      let lines = [`🛒 Einkaufszettel – ${storeLabel} (${openItems.length} Artikel):`, ""];
+      state.routes[currentStore].forEach(cat => {
+        const catItems = openItems.filter(i => i.cat === cat.id);
+        if (catItems.length === 0) return;
+        lines.push(cat.name);
+        catItems.forEach(i => {
+          lines.push(`  • ${i.qty ? i.qty + " " : ""}${i.name}`);
+        });
+        lines.push("");
+      });
+
+      let shareUrl = "";
+      if (window.location.protocol.startsWith("http")) {
+        const payload = {
+          store: currentStore,
+          items: openItems.map(i => ({ n: i.name, q: i.qty, c: i.cat }))
+        };
+        const base = window.location.origin + window.location.pathname;
+        shareUrl = `${base}?zettel=${encodeShareData(payload)}`;
+        lines.push("👉 Direkt in der App öffnen & abhaken:");
+        lines.push(shareUrl);
+      }
+
+      const text = lines.join("\n").trim();
+
+      if (navigator.share) {
+        navigator.share({ title: `Einkaufszettel ${storeLabel}`, text }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast("Liste & Link kopiert!"));
+      } else {
+        showToast("Kopieren nicht verfügbar.");
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("tabAldi").addEventListener("click", () => {
+      currentStore = "aldi";
+      manualCatSelected = false;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("tabKaufland").addEventListener("click", () => {
+      currentStore = "kaufland";
+      manualCatSelected = false;
+      saveState();
+      renderAll();
+    });
+
+    const inputName = document.getElementById("inputName");
+    const inputQty = document.getElementById("inputQty");
+    const selectCat = document.getElementById("selectCat");
+
+    inputName.addEventListener("input", () => {
+      if (!manualCatSelected) {
+        selectCat.value = guessCategory(inputName.value);
+      }
+    });
+
+    selectCat.addEventListener("change", () => {
+      manualCatSelected = true;
+    });
+
+    function handleAdd() {
+      if (!inputName.value.trim()) {
+        inputName.focus();
+        return;
+      }
+      addItem(inputName.value, inputQty.value, selectCat.value);
+      inputName.value = "";
+      inputQty.value = "";
+      manualCatSelected = false;
+      selectCat.value = "sonstiges";
+      inputName.focus();
+    }
+
+    document.getElementById("btnAdd").addEventListener("click", handleAdd);
+    inputName.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
+    inputQty.addEventListener("keydown", (e) => { if (e.key === "Enter") inputName.focus(); });
+
+    document.getElementById("btnClearDone").addEventListener("click", () => {
+      state.items[currentStore] = state.items[currentStore].filter(i => !i.done);
+      saveState();
+      renderAll();
+      showToast("Erledigte geleert!");
+    });
+
+    document.getElementById("btnRoute").addEventListener("click", openRouteModal);
+    document.getElementById("btnRouteBottom").addEventListener("click", openRouteModal);
+    document.getElementById("btnCloseRoute").addEventListener("click", closeRouteModal);
+    document.getElementById("btnCloseRouteFoot").addEventListener("click", closeRouteModal);
+    document.getElementById("routeModal").addEventListener("click", (e) => {
+      if (e.target.id === "routeModal") closeRouteModal();
+    });
+
+    document.getElementById("btnShare").addEventListener("click", shareList);
+
+    // Offline-Modus (Service Worker) registrieren
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // Init
+    checkIncomingSharedList();
+    renderQuickChips();
+    renderAll();
+  </script>
+</body>
+</html>
