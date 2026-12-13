@@ -1004,8 +1004,10 @@
     let modalPriceMode = "total";
     let editingPriceItemId = null;
     let pendingUpload = false;
+    let isUploading = false;
     let syncEventSource = null;
     let syncTimer = null;
+    let pollTimer = null;
 
     function loadState() {
       try {
@@ -1049,6 +1051,7 @@
         setSyncBadge("offline", "Offline");
         return;
       }
+      isUploading = true;
       setSyncBadge("syncing", "Speichert…");
       const payload = {
         updatedAt: state.updatedAt,
@@ -1065,10 +1068,12 @@
         .then(res => {
           if (!res.ok) throw new Error("HTTP " + res.status);
           pendingUpload = false;
+          isUploading = false;
           setSyncBadge("live", "Live");
         })
         .catch(() => {
           pendingUpload = true;
+          isUploading = false;
           setSyncBadge("offline", "Offline");
         });
     }
@@ -1096,9 +1101,13 @@
         setSyncBadge("live", "Live");
         return;
       }
-      // Wenn wir offline lokal geändert haben und neuer sind, erst hochladen
-      if (pendingUpload && state.updatedAt > (remote.updatedAt || 0)) {
-        pushToCloud();
+      // Wenn wir gerade lokal tippen/hochladen und neuer sind, nicht überschreiben
+      if ((pendingUpload || isUploading) && state.updatedAt >= (remote.updatedAt || 0)) {
+        return;
+      }
+      // Nur neu zeichnen, wenn es wirklich eine neuere Änderung vom anderen Gerät gibt
+      if ((remote.updatedAt || 0) <= (state.updatedAt || 0)) {
+        setSyncBadge("live", "Live");
         return;
       }
       if (remote.routes && remote.items) {
@@ -1116,11 +1125,11 @@
     }
 
     function fetchCloudOnce() {
-      if (!navigator.onLine) {
-        setSyncBadge("offline", "Offline");
+      if (!navigator.onLine || isUploading) {
+        if (!navigator.onLine) setSyncBadge("offline", "Offline");
         return;
       }
-      fetch(FIREBASE_DB_URL)
+      fetch(FIREBASE_DB_URL + "?t=" + Date.now(), { cache: "no-store" })
         .then(res => res.ok ? res.json() : null)
         .then(data => {
           if (data !== undefined) applyCloudData(data);
@@ -1133,11 +1142,23 @@
         try { syncEventSource.close(); } catch (e) {}
         syncEventSource = null;
       }
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
       if (!navigator.onLine) {
         setSyncBadge("offline", "Offline");
         return;
       }
       setSyncBadge("syncing", "Verbinde…");
+      fetchCloudOnce();
+      // Zuverlässiger 3-Sekunden-Live-Abgleich auf Handys (falls EventSource im Mobilfunk schläft)
+      pollTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && navigator.onLine && !isUploading) {
+          if (pendingUpload) pushToCloud();
+          else fetchCloudOnce();
+        }
+      }, 3000);
       try {
         syncEventSource = new EventSource(FIREBASE_DB_URL);
         syncEventSource.addEventListener("put", (e) => {
@@ -1152,11 +1173,9 @@
         });
         syncEventSource.addEventListener("patch", () => fetchCloudOnce());
         syncEventSource.onerror = () => {
-          setSyncBadge(navigator.onLine ? "syncing" : "offline", navigator.onLine ? "Verbinde…" : "Offline");
+          // Kein Problem: der 3-Sekunden-Abgleich hält die Liste trotzdem live!
         };
-      } catch (e) {
-        fetchCloudOnce();
-      }
+      } catch (e) {}
     }
 
     window.addEventListener("online", () => {
