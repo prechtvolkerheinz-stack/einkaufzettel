@@ -1,4 +1,4 @@
-const CACHE_NAME = "einkaufszettel-v4";
+const CACHE_NAME = "einkaufszettel-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,9 +23,11 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first: holt automatisch neue Versionen, fällt im Laden aber auf Offline-Cache zurück
+// Network-first nur für eigene App-Dateien (Firebase Live-Sync niemals abfangen!)
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     fetch(event.request)
       .then((res) => {

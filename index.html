@@ -91,8 +91,34 @@
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
     }
+
+    .sync-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+
+    .sync-pill.live .sync-dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
+    .sync-pill.syncing .sync-dot { background: #facc15; }
+    .sync-pill.offline .sync-dot { background: #cbd5e1; }
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.18);
@@ -764,6 +790,10 @@
       <div class="header-top">
         <div class="app-title">🛒 Unser Einkaufszettel</div>
         <div class="header-actions">
+          <span class="sync-pill" id="syncStatus" title="Live-Verbindung zwischen beiden Handys">
+            <span class="sync-dot"></span>
+            <span id="syncText">Verbinde…</span>
+          </span>
           <button class="icon-btn" id="btnRoute" title="Laufreihenfolge anpassen">↕️ Route</button>
         </div>
       </div>
@@ -963,6 +993,8 @@
     };
 
     const STORAGE_KEY = "volker_ise_einkaufszettel_v2";
+    const FIREBASE_DB_URL = "https://einkaufzettel-470c6-default-rtdb.europe-west1.firebasedatabase.app/familienliste_volker_ise.json";
+    const CLIENT_ID = "dev_" + Math.random().toString(36).slice(2, 10);
 
     let state = loadState();
     let currentStore = state.lastStore || "aldi";
@@ -971,6 +1003,9 @@
     let addPriceMode = "total"; // "total" = eingegebener Preis ist Gesamtpreis, "unit" = Stückpreis
     let modalPriceMode = "total";
     let editingPriceItemId = null;
+    let pendingUpload = false;
+    let syncEventSource = null;
+    let syncTimer = null;
 
     function loadState() {
       try {
@@ -979,17 +1014,164 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.items && parsed.routes) {
             if (!parsed.priceMemory) parsed.priceMemory = { aldi: {}, kaufland: {} };
+            if (!parsed.updatedAt) parsed.updatedAt = 0;
             return parsed;
           }
         }
       } catch (e) {}
       return {
         lastStore: "aldi",
+        updatedAt: 0,
         routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
         items: JSON.parse(JSON.stringify(DEMO_ITEMS)),
         priceMemory: { aldi: {}, kaufland: {} }
       };
     }
+
+    function setSyncBadge(mode, label) {
+      const pill = document.getElementById("syncStatus");
+      const txt = document.getElementById("syncText");
+      if (!pill || !txt) return;
+      pill.className = "sync-pill " + mode;
+      txt.textContent = label;
+    }
+
+    function saveLocalOnly() {
+      state.lastStore = currentStore;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function pushToCloud() {
+      if (!navigator.onLine) {
+        pendingUpload = true;
+        setSyncBadge("offline", "Offline");
+        return;
+      }
+      setSyncBadge("syncing", "Speichert…");
+      const payload = {
+        updatedAt: state.updatedAt,
+        updatedBy: CLIENT_ID,
+        routes: state.routes,
+        items: state.items,
+        priceMemory: state.priceMemory || { aldi: {}, kaufland: {} }
+      };
+      fetch(FIREBASE_DB_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(res => {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          pendingUpload = false;
+          setSyncBadge("live", "Live");
+        })
+        .catch(() => {
+          pendingUpload = true;
+          setSyncBadge("offline", "Offline");
+        });
+    }
+
+    function saveState(skipCloud) {
+      state.lastStore = currentStore;
+      if (!skipCloud) {
+        state.updatedAt = Date.now();
+      }
+      saveLocalOnly();
+      if (!skipCloud) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(pushToCloud, 150);
+      }
+    }
+
+    function applyCloudData(remote) {
+      if (!remote || typeof remote !== "object") {
+        // Datenbank ist noch komplett leer → unsere erste Liste hochladen
+        if (state.updatedAt === 0) state.updatedAt = Date.now();
+        pushToCloud();
+        return;
+      }
+      if (remote.updatedBy === CLIENT_ID) {
+        setSyncBadge("live", "Live");
+        return;
+      }
+      // Wenn wir offline lokal geändert haben und neuer sind, erst hochladen
+      if (pendingUpload && state.updatedAt > (remote.updatedAt || 0)) {
+        pushToCloud();
+        return;
+      }
+      if (remote.routes && remote.items) {
+        state.routes = remote.routes;
+        state.items = {
+          aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
+          kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
+        };
+        state.priceMemory = remote.priceMemory || { aldi: {}, kaufland: {} };
+        state.updatedAt = remote.updatedAt || Date.now();
+        saveLocalOnly();
+        renderAll();
+      }
+      setSyncBadge("live", "Live");
+    }
+
+    function fetchCloudOnce() {
+      if (!navigator.onLine) {
+        setSyncBadge("offline", "Offline");
+        return;
+      }
+      fetch(FIREBASE_DB_URL)
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data !== undefined) applyCloudData(data);
+        })
+        .catch(() => setSyncBadge("offline", "Offline"));
+    }
+
+    function startLiveSync() {
+      if (syncEventSource) {
+        try { syncEventSource.close(); } catch (e) {}
+        syncEventSource = null;
+      }
+      if (!navigator.onLine) {
+        setSyncBadge("offline", "Offline");
+        return;
+      }
+      setSyncBadge("syncing", "Verbinde…");
+      try {
+        syncEventSource = new EventSource(FIREBASE_DB_URL);
+        syncEventSource.addEventListener("put", (e) => {
+          try {
+            const msg = JSON.parse(e.data);
+            if (msg.path === "/") {
+              applyCloudData(msg.data);
+            } else {
+              fetchCloudOnce();
+            }
+          } catch (err) {}
+        });
+        syncEventSource.addEventListener("patch", () => fetchCloudOnce());
+        syncEventSource.onerror = () => {
+          setSyncBadge(navigator.onLine ? "syncing" : "offline", navigator.onLine ? "Verbinde…" : "Offline");
+        };
+      } catch (e) {
+        fetchCloudOnce();
+      }
+    }
+
+    window.addEventListener("online", () => {
+      if (pendingUpload) pushToCloud();
+      startLiveSync();
+    });
+    window.addEventListener("offline", () => {
+      setSyncBadge("offline", "Offline");
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        if (pendingUpload) pushToCloud();
+        else fetchCloudOnce();
+      }
+    });
 
     function parsePrice(val) {
       if (val === null || val === undefined || val === "") return null;
@@ -1031,13 +1213,6 @@
       if (!key || !state.priceMemory || !state.priceMemory[currentStore]) return null;
       const val = state.priceMemory[currentStore][key];
       return typeof val === "number" ? val : null;
-    }
-
-    function saveState() {
-      state.lastStore = currentStore;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
     }
 
     function guessCategory(text) {
@@ -1504,14 +1679,14 @@
     document.getElementById("tabAldi").addEventListener("click", () => {
       currentStore = "aldi";
       manualCatSelected = false;
-      saveState();
+      saveState(true);
       renderAll();
     });
 
     document.getElementById("tabKaufland").addEventListener("click", () => {
       currentStore = "kaufland";
       manualCatSelected = false;
-      saveState();
+      saveState(true);
       renderAll();
     });
 
@@ -1648,6 +1823,7 @@
     checkIncomingSharedList();
     renderQuickChips();
     renderAll();
+    startLiveSync();
   </script>
 </body>
 </html>
