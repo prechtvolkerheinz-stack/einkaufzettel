@@ -402,6 +402,37 @@
       flex: 1;
     }
 
+    /* Umschalter Stückpreis vs. Gesamtpreis (nur sichtbar bei Menge > 1) */
+    .price-mode-bar {
+      display: none;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .price-mode-bar.visible {
+      display: flex;
+    }
+
+    .mode-pill {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
     /* Category Section */
     .cat-section {
       background: var(--card);
@@ -752,7 +783,11 @@
         <div class="add-row">
           <input type="text" id="inputQty" class="input-qty" placeholder="Menge" aria-label="Menge" />
           <input type="text" id="inputName" class="input-name" placeholder="Was brauchen wir?" aria-label="Artikel" />
-          <input type="text" id="inputPrice" class="input-price" inputmode="decimal" placeholder="€" aria-label="Stückpreis in Euro" />
+          <input type="text" id="inputPrice" class="input-price" inputmode="decimal" placeholder="€" aria-label="Preis in Euro" />
+        </div>
+        <div class="price-mode-bar" id="addPriceModeBar">
+          <button type="button" class="mode-pill active" id="addModeTotal">Gesamt</button>
+          <button type="button" class="mode-pill" id="addModeUnit">Je Stück</button>
         </div>
         <div class="add-subrow">
           <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
@@ -827,8 +862,12 @@
         <button class="icon-btn" id="btnClosePrice">×</button>
       </div>
       <div class="modal-body">
-        <p class="modal-hint" id="priceModalHint">Stückpreis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.</p>
+        <p class="modal-hint" id="priceModalHint">Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.</p>
         <input type="text" id="priceModalInput" class="price-modal-input" inputmode="decimal" placeholder="z. B. 1,49" />
+        <div class="price-mode-bar" id="modalPriceModeBar" style="margin-top:0; margin-bottom:12px;">
+          <button type="button" class="mode-pill active" id="modalModeTotal">Gesamt</button>
+          <button type="button" class="mode-pill" id="modalModeUnit">Je Stück</button>
+        </div>
         <div class="price-modal-actions">
           <button class="btn-bottom" id="btnClearPrice">Löschen</button>
           <button class="btn-add" id="btnSavePrice">Speichern</button>
@@ -929,6 +968,8 @@
     let currentStore = state.lastStore || "aldi";
     let manualCatSelected = false;
     let manualPriceEdited = false;
+    let addPriceMode = "total"; // "total" = eingegebener Preis ist Gesamtpreis, "unit" = Stückpreis
+    let modalPriceMode = "total";
     let editingPriceItemId = null;
 
     function loadState() {
@@ -952,7 +993,7 @@
 
     function parsePrice(val) {
       if (val === null || val === undefined || val === "") return null;
-      if (typeof val === "number") return isFinite(val) && val >= 0 ? Math.round(val * 100) / 100 : null;
+      if (typeof val === "number") return isFinite(val) && val >= 0 ? Math.round(val * 10000) / 10000 : null;
       const cleaned = String(val).replace(/€/g, "").replace(/\s+/g, "").replace(",", ".");
       if (!cleaned) return null;
       const num = parseFloat(cleaned);
@@ -1055,20 +1096,31 @@
       });
     }
 
-    function addItem(name, qty, catId, priceVal) {
+    function addItem(name, qty, catId, priceVal, priceMode) {
       const trimmed = name.trim();
       if (!trimmed) return;
+      const mult = getQtyMultiplier(qty);
       const parsedPrice = parsePrice(priceVal);
-      const finalPrice = parsedPrice !== null ? parsedPrice : getRememberedPrice(trimmed);
+      let unitPrice = null;
+
       if (parsedPrice !== null) {
-        rememberPrice(trimmed, parsedPrice);
+        // Wenn Nutzer "Gesamtpreis" für z. B. 2x Eier eingegeben hat, auf Stückpreis umrechnen
+        if (priceMode === "total" && mult > 1) {
+          unitPrice = Math.round((parsedPrice / mult) * 10000) / 10000;
+        } else {
+          unitPrice = parsedPrice;
+        }
+        rememberPrice(trimmed, Math.round(unitPrice * 100) / 100);
+      } else {
+        unitPrice = getRememberedPrice(trimmed);
       }
+
       state.items[currentStore].push({
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: trimmed,
         qty: qty.trim(),
         cat: catId || guessCategory(trimmed),
-        price: finalPrice,
+        price: unitPrice,
         done: false
       });
       saveState();
@@ -1270,18 +1322,41 @@
     }
 
     // Price Modal
+    function updateModalPriceModeUI() {
+      const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
+      const bar = document.getElementById("modalPriceModeBar");
+      if (!item) { bar.classList.remove("visible"); return; }
+      const mult = getQtyMultiplier(item.qty);
+      const val = parsePrice(document.getElementById("priceModalInput").value);
+      if (mult > 1 && val !== null) {
+        bar.classList.add("visible");
+        const btnTotal = document.getElementById("modalModeTotal");
+        const btnUnit = document.getElementById("modalModeUnit");
+        btnTotal.textContent = `Gesamt: ${formatEuro(val)}`;
+        btnUnit.textContent = `Je Stück (×${mult}): ${formatEuro(val * mult)}`;
+        btnTotal.classList.toggle("active", modalPriceMode === "total");
+        btnUnit.classList.toggle("active", modalPriceMode === "unit");
+      } else {
+        bar.classList.remove("visible");
+      }
+    }
+
     function openPriceModal(itemId) {
       const item = state.items[currentStore].find(i => i.id === itemId);
       if (!item) return;
       editingPriceItemId = itemId;
-      document.getElementById("priceModalTitle").textContent = `Preis: ${item.name}`;
       const mult = getQtyMultiplier(item.qty);
-      document.getElementById("priceModalHint").textContent = mult !== 1
-        ? `Stückpreis in Euro (wird automatisch mal ${mult} gerechnet & gemerkt).`
-        : "Stückpreis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.";
+      document.getElementById("priceModalTitle").textContent = mult > 1
+        ? `Preis: ${item.qty} ${item.name}`
+        : `Preis: ${item.name}`;
+      document.getElementById("priceModalHint").textContent = mult > 1
+        ? "Gib den Preis ein und wähle unten, ob es der Gesamtpreis oder der Stückpreis ist."
+        : "Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.";
       const inp = document.getElementById("priceModalInput");
-      const cur = parsePrice(item.price);
-      inp.value = cur !== null ? cur.toFixed(2).replace(".", ",") : "";
+      const curTotal = parsePrice(item.price) !== null ? getItemLineTotal(item) : null;
+      modalPriceMode = "total";
+      inp.value = curTotal !== null ? curTotal.toFixed(2).replace(".", ",") : "";
+      updateModalPriceModeUI();
       document.getElementById("priceModal").classList.add("open");
       setTimeout(() => { inp.focus(); inp.select(); }, 50);
     }
@@ -1295,9 +1370,17 @@
       if (editingPriceItemId === null) return;
       const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
       if (!item) { closePriceModal(); return; }
+      const mult = getQtyMultiplier(item.qty);
       const val = parsePrice(document.getElementById("priceModalInput").value);
-      item.price = val;
-      if (val !== null) rememberPrice(item.name, val);
+      if (val === null) {
+        item.price = null;
+      } else if (modalPriceMode === "total" && mult > 1) {
+        item.price = Math.round((val / mult) * 10000) / 10000;
+        rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
+      } else {
+        item.price = val;
+        rememberPrice(item.name, val);
+      }
       saveState();
       renderAll();
       closePriceModal();
@@ -1437,18 +1520,57 @@
     const inputPrice = document.getElementById("inputPrice");
     const selectCat = document.getElementById("selectCat");
 
+    function updateAddPriceModeUI() {
+      const bar = document.getElementById("addPriceModeBar");
+      const mult = getQtyMultiplier(inputQty.value);
+      const val = parsePrice(inputPrice.value);
+      if (mult > 1 && val !== null) {
+        bar.classList.add("visible");
+        const btnTotal = document.getElementById("addModeTotal");
+        const btnUnit = document.getElementById("addModeUnit");
+        btnTotal.textContent = `Gesamt: ${formatEuro(val)}`;
+        btnUnit.textContent = `Je Stück (×${mult}): ${formatEuro(val * mult)}`;
+        btnTotal.classList.toggle("active", addPriceMode === "total");
+        btnUnit.classList.toggle("active", addPriceMode === "unit");
+      } else {
+        bar.classList.remove("visible");
+      }
+    }
+
     inputName.addEventListener("input", () => {
       if (!manualCatSelected) {
         selectCat.value = guessCategory(inputName.value);
       }
       if (!manualPriceEdited) {
         const mem = getRememberedPrice(inputName.value);
-        inputPrice.value = mem !== null ? mem.toFixed(2).replace(".", ",") : "";
+        if (mem !== null) {
+          inputPrice.value = mem.toFixed(2).replace(".", ",");
+          addPriceMode = "unit"; // Gemerkter Preis ist immer der Stückpreis
+        } else {
+          inputPrice.value = "";
+        }
+        updateAddPriceModeUI();
       }
     });
 
+    inputQty.addEventListener("input", updateAddPriceModeUI);
+
     inputPrice.addEventListener("input", () => {
       manualPriceEdited = inputPrice.value.trim().length > 0;
+      if (manualPriceEdited) {
+        addPriceMode = "total"; // Selbst eingetippt: sicherer Standard = Gesamtpreis (nichts heimlich verdoppeln!)
+      }
+      updateAddPriceModeUI();
+    });
+
+    document.getElementById("addModeTotal").addEventListener("click", () => {
+      addPriceMode = "total";
+      updateAddPriceModeUI();
+    });
+
+    document.getElementById("addModeUnit").addEventListener("click", () => {
+      addPriceMode = "unit";
+      updateAddPriceModeUI();
     });
 
     selectCat.addEventListener("change", () => {
@@ -1460,12 +1582,14 @@
         inputName.focus();
         return;
       }
-      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value);
+      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value, addPriceMode);
       inputName.value = "";
       inputQty.value = "";
       inputPrice.value = "";
       manualCatSelected = false;
       manualPriceEdited = false;
+      addPriceMode = "total";
+      updateAddPriceModeUI();
       selectCat.value = "sonstiges";
       inputName.focus();
     }
@@ -1474,6 +1598,16 @@
     inputName.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
     inputQty.addEventListener("keydown", (e) => { if (e.key === "Enter") inputName.focus(); });
     inputPrice.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
+
+    document.getElementById("priceModalInput").addEventListener("input", updateModalPriceModeUI);
+    document.getElementById("modalModeTotal").addEventListener("click", () => {
+      modalPriceMode = "total";
+      updateModalPriceModeUI();
+    });
+    document.getElementById("modalModeUnit").addEventListener("click", () => {
+      modalPriceMode = "unit";
+      updateModalPriceModeUI();
+    });
 
     document.getElementById("btnClosePrice").addEventListener("click", closePriceModal);
     document.getElementById("btnSavePrice").addEventListener("click", savePriceModal);
