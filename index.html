@@ -181,12 +181,23 @@
     }
 
     .input-qty {
-      width: 68px;
-      padding: 12px 10px;
+      width: 62px;
+      padding: 12px 6px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       text-align: center;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .input-price {
+      width: 78px;
+      padding: 12px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.96rem;
+      text-align: right;
       outline: none;
       background: #f8fafc;
     }
@@ -194,15 +205,15 @@
     .input-name {
       flex: 1;
       min-width: 0;
-      padding: 12px 13px;
+      padding: 12px 12px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       outline: none;
       background: #f8fafc;
     }
 
-    .input-qty:focus, .input-name:focus, .select-cat:focus {
+    .input-qty:focus, .input-name:focus, .input-price:focus, .select-cat:focus {
       border-color: var(--accent);
       background: #ffffff;
     }
@@ -292,6 +303,103 @@
       background: var(--success);
       width: 0%;
       transition: width 0.25s ease;
+    }
+
+    /* Budget / Summen-Leiste */
+    .budget-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .budget-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .budget-box.in-cart {
+      border-color: #bbf7d0;
+      background: var(--success-soft);
+    }
+
+    .budget-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .budget-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .budget-box.in-cart .budget-value {
+      color: var(--success);
+    }
+
+    /* Preis-Button an jeder Zeile */
+    .price-pill {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .price-pill.empty {
+      color: var(--muted);
+      font-weight: 600;
+      border-style: dashed;
+      background: transparent;
+    }
+
+    .price-pill:hover, .price-pill:active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .item-row.checked .price-pill {
+      opacity: 0.75;
+    }
+
+    .price-modal-input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .price-modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .price-modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .price-modal-actions button {
+      flex: 1;
     }
 
     /* Category Section */
@@ -643,7 +751,8 @@
       <section class="add-card">
         <div class="add-row">
           <input type="text" id="inputQty" class="input-qty" placeholder="Menge" aria-label="Menge" />
-          <input type="text" id="inputName" class="input-name" placeholder="Was brauchen wir? (z. B. Milch)" aria-label="Artikel" />
+          <input type="text" id="inputName" class="input-name" placeholder="Was brauchen wir?" aria-label="Artikel" />
+          <input type="text" id="inputPrice" class="input-price" inputmode="decimal" placeholder="€" aria-label="Stückpreis in Euro" />
         </div>
         <div class="add-subrow">
           <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
@@ -657,6 +766,18 @@
         <span id="progressText">0 von 0 im Wagen</span>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Summen-Leiste -->
+      <div class="budget-bar" id="budgetBar" style="display:none;">
+        <div class="budget-box in-cart">
+          <span class="budget-label">🛒 Im Wagen</span>
+          <span class="budget-value" id="sumCart">0,00 €</span>
+        </div>
+        <div class="budget-box">
+          <span class="budget-label">📋 Zettel gesamt</span>
+          <span class="budget-value" id="sumTotal">0,00 €</span>
         </div>
       </div>
 
@@ -694,6 +815,24 @@
       </div>
       <div class="modal-foot">
         <button class="btn-add" id="btnCloseRouteFoot">Speichern &amp; Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Preis bearbeiten -->
+  <div class="modal-backdrop" id="priceModal">
+    <div class="modal" style="max-width: 340px;">
+      <div class="modal-head">
+        <h2 id="priceModalTitle">Preis eintragen</h2>
+        <button class="icon-btn" id="btnClosePrice">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint" id="priceModalHint">Stückpreis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.</p>
+        <input type="text" id="priceModalInput" class="price-modal-input" inputmode="decimal" placeholder="z. B. 1,49" />
+        <div class="price-modal-actions">
+          <button class="btn-bottom" id="btnClearPrice">Löschen</button>
+          <button class="btn-add" id="btnSavePrice">Speichern</button>
+        </div>
       </div>
     </div>
   </div>
@@ -789,20 +928,68 @@
     let state = loadState();
     let currentStore = state.lastStore || "aldi";
     let manualCatSelected = false;
+    let manualPriceEdited = false;
+    let editingPriceItemId = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.items && parsed.routes) return parsed;
+          if (parsed && parsed.items && parsed.routes) {
+            if (!parsed.priceMemory) parsed.priceMemory = { aldi: {}, kaufland: {} };
+            return parsed;
+          }
         }
       } catch (e) {}
       return {
         lastStore: "aldi",
         routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
-        items: JSON.parse(JSON.stringify(DEMO_ITEMS))
+        items: JSON.parse(JSON.stringify(DEMO_ITEMS)),
+        priceMemory: { aldi: {}, kaufland: {} }
       };
+    }
+
+    function parsePrice(val) {
+      if (val === null || val === undefined || val === "") return null;
+      if (typeof val === "number") return isFinite(val) && val >= 0 ? Math.round(val * 100) / 100 : null;
+      const cleaned = String(val).replace(/€/g, "").replace(/\s+/g, "").replace(",", ".");
+      if (!cleaned) return null;
+      const num = parseFloat(cleaned);
+      return isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : null;
+    }
+
+    function formatEuro(num) {
+      return num.toFixed(2).replace(".", ",") + " €";
+    }
+
+    function getQtyMultiplier(qtyStr) {
+      if (!qtyStr) return 1;
+      const m = String(qtyStr).trim().match(/^(\d+(?:[.,]\d+)?)/);
+      if (!m) return 1;
+      const n = parseFloat(m[1].replace(",", "."));
+      return isFinite(n) && n > 0 ? n : 1;
+    }
+
+    function getItemLineTotal(item) {
+      const p = parsePrice(item.price);
+      if (p === null) return 0;
+      return Math.round(p * getQtyMultiplier(item.qty) * 100) / 100;
+    }
+
+    function rememberPrice(name, price) {
+      const key = name.trim().toLowerCase();
+      if (!key || price === null) return;
+      if (!state.priceMemory) state.priceMemory = { aldi: {}, kaufland: {} };
+      if (!state.priceMemory[currentStore]) state.priceMemory[currentStore] = {};
+      state.priceMemory[currentStore][key] = price;
+    }
+
+    function getRememberedPrice(name) {
+      const key = name.trim().toLowerCase();
+      if (!key || !state.priceMemory || !state.priceMemory[currentStore]) return null;
+      const val = state.priceMemory[currentStore][key];
+      return typeof val === "number" ? val : null;
     }
 
     function saveState() {
@@ -862,20 +1049,26 @@
         btn.className = "quick-chip";
         btn.textContent = "+ " + name;
         btn.addEventListener("click", () => {
-          addItem(name, "", guessCategory(name));
+          addItem(name, "", guessCategory(name), getRememberedPrice(name));
         });
         wrap.appendChild(btn);
       });
     }
 
-    function addItem(name, qty, catId) {
+    function addItem(name, qty, catId, priceVal) {
       const trimmed = name.trim();
       if (!trimmed) return;
+      const parsedPrice = parsePrice(priceVal);
+      const finalPrice = parsedPrice !== null ? parsedPrice : getRememberedPrice(trimmed);
+      if (parsedPrice !== null) {
+        rememberPrice(trimmed, parsedPrice);
+      }
       state.items[currentStore].push({
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: trimmed,
         qty: qty.trim(),
         cat: catId || guessCategory(trimmed),
+        price: finalPrice,
         done: false
       });
       saveState();
@@ -916,6 +1109,24 @@
       }
       text.appendChild(document.createTextNode(item.name));
 
+      const priceBtn = document.createElement("button");
+      const unitPrice = parsePrice(item.price);
+      if (unitPrice !== null) {
+        const mult = getQtyMultiplier(item.qty);
+        const lineTotal = getItemLineTotal(item);
+        priceBtn.className = "price-pill";
+        priceBtn.textContent = formatEuro(lineTotal);
+        priceBtn.title = mult !== 1 ? `${mult} × ${formatEuro(unitPrice)} (antippen zum Ändern)` : "Preis ändern";
+      } else {
+        priceBtn.className = "price-pill empty";
+        priceBtn.textContent = "+ €";
+        priceBtn.title = "Preis eintragen";
+      }
+      priceBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPriceModal(item.id);
+      });
+
       const del = document.createElement("button");
       del.className = "btn-del";
       del.title = "Löschen";
@@ -924,6 +1135,7 @@
 
       row.appendChild(circle);
       row.appendChild(text);
+      row.appendChild(priceBtn);
       row.appendChild(del);
       return row;
     }
@@ -940,14 +1152,22 @@
       const openItems = items.filter(i => !i.done);
       const doneItems = items.filter(i => i.done);
 
-      // Progress
+      // Progress & Budget
       const pBox = document.getElementById("progressBox");
+      const bBar = document.getElementById("budgetBar");
       if (items.length > 0) {
         pBox.style.display = "flex";
         document.getElementById("progressText").textContent = `${doneItems.length} von ${items.length} im Wagen`;
         document.getElementById("progressFill").style.width = `${Math.round((doneItems.length / items.length) * 100)}%`;
+
+        const sumCart = doneItems.reduce((acc, it) => acc + getItemLineTotal(it), 0);
+        const sumTotal = items.reduce((acc, it) => acc + getItemLineTotal(it), 0);
+        bBar.style.display = "grid";
+        document.getElementById("sumCart").textContent = formatEuro(sumCart);
+        document.getElementById("sumTotal").textContent = formatEuro(sumTotal);
       } else {
         pBox.style.display = "none";
+        bBar.style.display = "none";
       }
 
       // Open Items grouped by store walking route
@@ -1049,6 +1269,40 @@
       document.getElementById("routeModal").classList.remove("open");
     }
 
+    // Price Modal
+    function openPriceModal(itemId) {
+      const item = state.items[currentStore].find(i => i.id === itemId);
+      if (!item) return;
+      editingPriceItemId = itemId;
+      document.getElementById("priceModalTitle").textContent = `Preis: ${item.name}`;
+      const mult = getQtyMultiplier(item.qty);
+      document.getElementById("priceModalHint").textContent = mult !== 1
+        ? `Stückpreis in Euro (wird automatisch mal ${mult} gerechnet & gemerkt).`
+        : "Stückpreis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.";
+      const inp = document.getElementById("priceModalInput");
+      const cur = parsePrice(item.price);
+      inp.value = cur !== null ? cur.toFixed(2).replace(".", ",") : "";
+      document.getElementById("priceModal").classList.add("open");
+      setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    }
+
+    function closePriceModal() {
+      editingPriceItemId = null;
+      document.getElementById("priceModal").classList.remove("open");
+    }
+
+    function savePriceModal() {
+      if (editingPriceItemId === null) return;
+      const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
+      if (!item) { closePriceModal(); return; }
+      const val = parsePrice(document.getElementById("priceModalInput").value);
+      item.price = val;
+      if (val !== null) rememberPrice(item.name, val);
+      saveState();
+      renderAll();
+      closePriceModal();
+    }
+
     // URL-Import: Wenn ein geteilter Zettel per Link (z. B. über WhatsApp) geöffnet wird
     function encodeShareData(obj) {
       const json = JSON.stringify(obj);
@@ -1083,11 +1337,14 @@
           const name = String(it.n || "").trim();
           const qty = String(it.q || "").trim();
           const cat = validIds.has(it.c) ? it.c : guessCategory(name);
+          const price = parsePrice(it.p);
+          if (price !== null) rememberPrice(name, price);
           return {
             id: Date.now() + idx,
             name,
             qty,
             cat,
+            price: price !== null ? price : getRememberedPrice(name),
             done: false
           };
         }).filter(it => it.name);
@@ -1113,21 +1370,35 @@
       }
 
       let lines = [`🛒 Einkaufszettel – ${storeLabel} (${openItems.length} Artikel):`, ""];
+      let openSum = 0;
       state.routes[currentStore].forEach(cat => {
         const catItems = openItems.filter(i => i.cat === cat.id);
         if (catItems.length === 0) return;
         lines.push(cat.name);
         catItems.forEach(i => {
-          lines.push(`  • ${i.qty ? i.qty + " " : ""}${i.name}`);
+          const p = parsePrice(i.price);
+          const lineTotal = getItemLineTotal(i);
+          openSum += lineTotal;
+          const priceTxt = p !== null ? ` (${formatEuro(lineTotal)})` : "";
+          lines.push(`  • ${i.qty ? i.qty + " " : ""}${i.name}${priceTxt}`);
         });
         lines.push("");
       });
+      if (openSum > 0) {
+        lines.push(`💶 Geschätzt gesamt: ${formatEuro(openSum)}`);
+        lines.push("");
+      }
 
       let shareUrl = "";
       if (window.location.protocol.startsWith("http")) {
         const payload = {
           store: currentStore,
-          items: openItems.map(i => ({ n: i.name, q: i.qty, c: i.cat }))
+          items: openItems.map(i => {
+            const obj = { n: i.name, q: i.qty, c: i.cat };
+            const p = parsePrice(i.price);
+            if (p !== null) obj.p = p;
+            return obj;
+          })
         };
         const base = window.location.origin + window.location.pathname;
         shareUrl = `${base}?zettel=${encodeShareData(payload)}`;
@@ -1163,12 +1434,21 @@
 
     const inputName = document.getElementById("inputName");
     const inputQty = document.getElementById("inputQty");
+    const inputPrice = document.getElementById("inputPrice");
     const selectCat = document.getElementById("selectCat");
 
     inputName.addEventListener("input", () => {
       if (!manualCatSelected) {
         selectCat.value = guessCategory(inputName.value);
       }
+      if (!manualPriceEdited) {
+        const mem = getRememberedPrice(inputName.value);
+        inputPrice.value = mem !== null ? mem.toFixed(2).replace(".", ",") : "";
+      }
+    });
+
+    inputPrice.addEventListener("input", () => {
+      manualPriceEdited = inputPrice.value.trim().length > 0;
     });
 
     selectCat.addEventListener("change", () => {
@@ -1180,10 +1460,12 @@
         inputName.focus();
         return;
       }
-      addItem(inputName.value, inputQty.value, selectCat.value);
+      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value);
       inputName.value = "";
       inputQty.value = "";
+      inputPrice.value = "";
       manualCatSelected = false;
+      manualPriceEdited = false;
       selectCat.value = "sonstiges";
       inputName.focus();
     }
@@ -1191,6 +1473,20 @@
     document.getElementById("btnAdd").addEventListener("click", handleAdd);
     inputName.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
     inputQty.addEventListener("keydown", (e) => { if (e.key === "Enter") inputName.focus(); });
+    inputPrice.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
+
+    document.getElementById("btnClosePrice").addEventListener("click", closePriceModal);
+    document.getElementById("btnSavePrice").addEventListener("click", savePriceModal);
+    document.getElementById("btnClearPrice").addEventListener("click", () => {
+      document.getElementById("priceModalInput").value = "";
+      savePriceModal();
+    });
+    document.getElementById("priceModalInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") savePriceModal();
+    });
+    document.getElementById("priceModal").addEventListener("click", (e) => {
+      if (e.target.id === "priceModal") closePriceModal();
+    });
 
     document.getElementById("btnClearDone").addEventListener("click", () => {
       state.items[currentStore] = state.items[currentStore].filter(i => !i.done);
