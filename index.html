@@ -546,6 +546,32 @@
       color: var(--accent-dark);
     }
 
+    /* Kategorie-Filterleiste */
+    .view-toggle-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .view-toggle-btn {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-toggle-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
     /* Category Section */
     .cat-section {
       background: var(--card);
@@ -554,6 +580,13 @@
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       overflow: hidden;
+    }
+
+    .cat-section.empty-cat {
+      margin-bottom: 7px;
+      box-shadow: none;
+      border-style: dashed;
+      opacity: 0.85;
     }
 
     .cat-header {
@@ -565,7 +598,51 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid var(--border);
+    }
+
+    .cat-section.empty-cat .cat-header {
+      background: #f8fafc;
+      color: var(--muted);
+      border-bottom: none;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-section.empty-cat .cat-header:active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .cat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .cat-quick-add {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--accent);
+      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cat-quick-add:hover, .cat-quick-add:active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
     }
 
     .cat-step {
@@ -933,6 +1010,12 @@
         </div>
       </div>
 
+      <!-- Ansicht umschalten: Alle Kategorien vs. Nur mit Artikeln -->
+      <div class="view-toggle-bar">
+        <button type="button" class="view-toggle-btn active" id="btnShowAllCats">📋 Alle Kategorien</button>
+        <button type="button" class="view-toggle-btn" id="btnShowFilledCats">🛒 Nur mit Artikeln</button>
+      </div>
+
       <!-- Einkaufsliste nach Laufroute -->
       <div id="listContainer"></div>
 
@@ -1102,6 +1185,7 @@
 
     let state = loadState();
     let currentStore = state.lastStore || "aldi";
+    let showAllCategories = localStorage.getItem("einkaufszettel_show_all_cats") !== "false";
     let manualCatSelected = false;
     let manualPriceEdited = false;
     let isOfferMode = false;
@@ -1550,11 +1634,15 @@
         bBar.style.display = "none";
       }
 
+      // Ansicht-Umschalter aktualisieren
+      document.getElementById("btnShowAllCats").classList.toggle("active", showAllCategories);
+      document.getElementById("btnShowFilledCats").classList.toggle("active", !showAllCategories);
+
       // Open Items grouped by store walking route
       const listContainer = document.getElementById("listContainer");
       listContainer.innerHTML = "";
 
-      if (openItems.length === 0) {
+      if (openItems.length === 0 && !showAllCategories) {
         const empty = document.createElement("div");
         empty.className = "empty-box";
         empty.innerHTML = items.length > 0
@@ -1562,17 +1650,67 @@
           : `<div class="emoji">📝</div><strong>Noch nichts auf dem Zettel</strong><br>Tippe oben einfach einen Artikel ein.`;
         listContainer.appendChild(empty);
       } else {
+        if (openItems.length === 0 && items.length > 0) {
+          const doneBanner = document.createElement("div");
+          doneBanner.className = "empty-box";
+          doneBanner.style.marginBottom = "12px";
+          doneBanner.style.padding = "18px 14px";
+          doneBanner.innerHTML = `<div class="emoji" style="font-size:1.6rem;margin-bottom:4px;">🎉</div><strong>Alles eingepackt!</strong> Du kannst direkt zur Kasse gehen.`;
+          listContainer.appendChild(doneBanner);
+        }
+
         const route = state.routes[currentStore];
         route.forEach((cat, idx) => {
           const catItems = openItems.filter(i => i.cat === cat.id);
-          if (catItems.length === 0) return;
+          const isEmpty = catItems.length === 0;
+          if (isEmpty && !showAllCategories) return;
 
           const sec = document.createElement("section");
-          sec.className = "cat-section" + (cat.id === "angebote_food" ? " offer-section" : "");
+          sec.className = "cat-section"
+            + (cat.id === "angebote_food" ? " offer-section" : "")
+            + (isEmpty ? " empty-cat" : "");
 
           const head = document.createElement("div");
           head.className = "cat-header";
-          head.innerHTML = `<span>${cat.name}</span><span class="cat-step">Station ${idx + 1}</span>`;
+
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = cat.name;
+
+          const rightBox = document.createElement("div");
+          rightBox.className = "cat-header-right";
+
+          const stepSpan = document.createElement("span");
+          stepSpan.className = "cat-step";
+          stepSpan.textContent = `Station ${idx + 1}`;
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "cat-quick-add";
+          addBtn.textContent = "+";
+          addBtn.title = `Artikel in „${cat.name}“ eintragen`;
+          const pickThisCategory = (e) => {
+            if (e) e.stopPropagation();
+            selectCat.value = cat.id;
+            manualCatSelected = true;
+            if (cat.id === "angebote_food") {
+              isOfferMode = true;
+              btnOfferToggle.classList.add("active");
+            } else {
+              isOfferMode = false;
+              btnOfferToggle.classList.remove("active");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => inputName.focus(), 180);
+          };
+          addBtn.addEventListener("click", pickThisCategory);
+          if (isEmpty) {
+            head.addEventListener("click", pickThisCategory);
+          }
+
+          rightBox.appendChild(stepSpan);
+          rightBox.appendChild(addBtn);
+          head.appendChild(titleSpan);
+          head.appendChild(rightBox);
           sec.appendChild(head);
 
           catItems.forEach(item => sec.appendChild(createItemRow(item)));
@@ -2000,6 +2138,18 @@
     });
 
     document.getElementById("btnShare").addEventListener("click", shareList);
+
+    document.getElementById("btnShowAllCats").addEventListener("click", () => {
+      showAllCategories = true;
+      try { localStorage.setItem("einkaufszettel_show_all_cats", "true"); } catch (e) {}
+      renderAll();
+    });
+
+    document.getElementById("btnShowFilledCats").addEventListener("click", () => {
+      showAllCategories = false;
+      try { localStorage.setItem("einkaufszettel_show_all_cats", "false"); } catch (e) {}
+      renderAll();
+    });
 
     // Offline-Modus (Service Worker) registrieren
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
