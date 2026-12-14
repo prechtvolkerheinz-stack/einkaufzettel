@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#00458b" />
+  <meta name="theme-color" content="#00539f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Einkaufszettel" />
@@ -13,9 +13,11 @@
   <title>Unser Einkaufszettel – Aldi Nord &amp; Kaufland</title>
   <style>
     :root {
-      --accent: #00458b;
-      --accent-soft: #e8f1fb;
-      --accent-dark: #002f60;
+      --accent: #00539f;
+      --accent-cyan: #00b4dc;
+      --accent-red: #e2001a;
+      --accent-soft: #e6f7fc;
+      --accent-dark: #172b4d;
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1c2430;
@@ -23,15 +25,18 @@
       --border: #e2e8f0;
       --success: #16a34a;
       --success-soft: #ecfdf3;
-      --danger: #dc2626;
+      --danger: #e2001a;
       --radius: 16px;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
     }
 
     body.store-kaufland {
-      --accent: #c8102e;
-      --accent-soft: #fdecef;
-      --accent-dark: #970b22;
+      --accent: #e10915;
+      --accent-cyan: #e10915;
+      --accent-red: #000000;
+      --accent-soft: #fde8e9;
+      --accent-dark: #a8060f;
+      --text: #000000;
     }
 
     * {
@@ -70,6 +75,27 @@
       z-index: 20;
       transition: background 0.25s ease;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      border-bottom: 4px solid var(--accent-cyan);
+    }
+
+    header::after {
+      content: "";
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -7px;
+      height: 3px;
+      background: var(--accent-red);
+      pointer-events: none;
+    }
+
+    body.store-kaufland header {
+      border-bottom: 3px solid #000000;
+    }
+
+    body.store-kaufland header::after {
+      display: none;
     }
 
     .header-top {
@@ -1358,9 +1384,14 @@
     }
 
     function updateStoreTheme() {
-      document.body.classList.toggle("store-kaufland", currentStore === "kaufland");
-      document.getElementById("tabAldi").classList.toggle("active", currentStore === "aldi");
-      document.getElementById("tabKaufland").classList.toggle("active", currentStore === "kaufland");
+      const isKaufland = currentStore === "kaufland";
+      document.body.classList.toggle("store-kaufland", isKaufland);
+      document.getElementById("tabAldi").classList.toggle("active", !isKaufland);
+      document.getElementById("tabKaufland").classList.toggle("active", isKaufland);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute("content", isKaufland ? "#e10915" : "#00539f");
+      }
     }
 
     function populateCatSelect() {
