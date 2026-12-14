@@ -911,7 +911,6 @@
           <button type="button" class="btn-offer-toggle" id="btnOfferToggle" title="Als Nahrungsmittel-Angebot (Rot-Blau) markieren">🔥 Angebot</button>
           <button class="btn-add" id="btnAdd">+ Drauf</button>
         </div>
-        <div class="quick-wrap" id="quickChips"></div>
       </section>
 
       <!-- Fortschritt -->
@@ -1061,11 +1060,6 @@
       snacks: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel"],
       drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "alufolie", "backpapier"]
     };
-
-    // Schnell-Auswahl (Stamm-Artikel)
-    const QUICK_ITEMS = [
-      "Milch", "Butter", "Brot", "Eier", "Käse", "Wurst", "Äpfel", "Tomaten", "Kaffee", "Wasser", "Toilettenpapier"
-    ];
 
     // Beispiel-Einträge beim allerersten Start zum Ausprobieren
     const DEMO_ITEMS = {
@@ -1418,20 +1412,6 @@
       }
     }
 
-    function renderQuickChips() {
-      const wrap = document.getElementById("quickChips");
-      wrap.innerHTML = "";
-      QUICK_ITEMS.forEach(name => {
-        const btn = document.createElement("button");
-        btn.className = "quick-chip";
-        btn.textContent = "+ " + name;
-        btn.addEventListener("click", () => {
-          addItem(name, "", guessCategory(name), getRememberedPrice(name));
-        });
-        wrap.appendChild(btn);
-      });
-    }
-
     function addItem(name, qty, catId, priceVal, priceMode, isOffer) {
       const trimmed = name.trim();
       if (!trimmed) return;
@@ -1579,7 +1559,7 @@
         empty.className = "empty-box";
         empty.innerHTML = items.length > 0
           ? `<div class="emoji">🎉</div><strong>Alles eingepackt!</strong><br>Du kannst direkt zur Kasse gehen.`
-          : `<div class="emoji">📝</div><strong>Noch nichts auf dem Zettel</strong><br>Tippe oben einfach Artikel ein oder nutze die Schnell-Knöpfe.`;
+          : `<div class="emoji">📝</div><strong>Noch nichts auf dem Zettel</strong><br>Tippe oben einfach einen Artikel ein.`;
         listContainer.appendChild(empty);
       } else {
         const route = state.routes[currentStore];
@@ -2028,7 +2008,6 @@
 
     // Init
     checkIncomingSharedList();
-    renderQuickChips();
     renderAll();
     startLiveSync();
   </script>
