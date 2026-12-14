@@ -280,6 +280,67 @@
       background: var(--accent-dark);
     }
 
+    /* Angebot-Umschalter (Rot-Blau) */
+    .btn-offer-toggle {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-offer-toggle.active {
+      background: linear-gradient(135deg, #dc2626 0%, #1d4ed8 100%);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.28);
+    }
+
+    /* Rot-Blau Markierung für Nahrungsmittel-Angebote */
+    .cat-section.offer-section {
+      border: 1.5px solid #93c5fd;
+    }
+
+    .cat-section.offer-section .cat-header {
+      background: linear-gradient(90deg, #fee2e2 0%, #dbeafe 100%);
+      color: #1e3a8a;
+      border-left: 5px solid #dc2626;
+    }
+
+    .item-row.is-offer {
+      background: linear-gradient(90deg, #fef2f2 0%, #eff6ff 100%);
+      border-left: 5px solid #dc2626;
+      padding-left: 10px;
+    }
+
+    .item-row.is-offer.checked {
+      background: #f8fafc;
+      border-left-color: #93c5fd;
+    }
+
+    .offer-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #dc2626 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 7px;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+
+    .item-row.checked .offer-badge {
+      opacity: 0.45;
+    }
+
     /* Quick Chips */
     .quick-wrap {
       margin-top: 10px;
@@ -821,6 +882,7 @@
         </div>
         <div class="add-subrow">
           <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
+          <button type="button" class="btn-offer-toggle" id="btnOfferToggle" title="Als Nahrungsmittel-Angebot (Rot-Blau) markieren">🔥 Angebot</button>
           <button class="btn-add" id="btnAdd">+ Drauf</button>
         </div>
         <div class="quick-wrap" id="quickChips"></div>
@@ -898,6 +960,7 @@
           <button type="button" class="mode-pill active" id="modalModeTotal">Gesamt</button>
           <button type="button" class="mode-pill" id="modalModeUnit">Je Stück</button>
         </div>
+        <button type="button" class="btn-offer-toggle" id="modalOfferToggle" style="width:100%; margin-bottom:12px;">🔥 Als Angebot markieren (Rot-Blau)</button>
         <div class="price-modal-actions">
           <button class="btn-bottom" id="btnClearPrice">Löschen</button>
           <button class="btn-add" id="btnSavePrice">Speichern</button>
@@ -920,6 +983,7 @@
         { id: "frische_kuehlung", name: "🥗 Frische-Kühlung" },
         { id: "fleisch", name: "🥩 Fleisch" },
         { id: "grundnahrung", name: "🍝 Grundnahrung" },
+        { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote (Körbe)" },
         { id: "wurst", name: "🥓 Wurst" },
         { id: "zucker_mehl_milch", name: "🥛 Zucker, Mehl, Milch, Margarine & Weine" },
         { id: "molkerei", name: "🧀 Molkereiprodukte" },
@@ -936,6 +1000,7 @@
         { id: "kuehlregal", name: "🧀 Käse, Wurst & Molkerei" },
         { id: "fleisch", name: "🥩 Fleisch & Geflügel" },
         { id: "vorrat", name: "🍝 Grundnahrungsmittel & Konserven" },
+        { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" },
         { id: "fruehstueck", name: "☕ Kaffee, Tee & Frühstück" },
         { id: "snacks", name: "🍫 Süßes & Knabberkram" },
         { id: "tiefkuehl", name: "❄️ Tiefkühlkost" },
@@ -1000,6 +1065,8 @@
     let currentStore = state.lastStore || "aldi";
     let manualCatSelected = false;
     let manualPriceEdited = false;
+    let isOfferMode = false;
+    let modalIsOffer = false;
     let addPriceMode = "total"; // "total" = eingegebener Preis ist Gesamtpreis, "unit" = Stückpreis
     let modalPriceMode = "total";
     let editingPriceItemId = null;
@@ -1009,12 +1076,30 @@
     let syncTimer = null;
     let pollTimer = null;
 
+    function ensureOfferCategory(routes) {
+      if (!routes) return routes;
+      if (Array.isArray(routes.aldi) && !routes.aldi.some(c => c.id === "angebote_food")) {
+        const idx = routes.aldi.findIndex(c => c.id === "grundnahrung");
+        const entry = { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote (Körbe)" };
+        if (idx >= 0) routes.aldi.splice(idx + 1, 0, entry);
+        else routes.aldi.push(entry);
+      }
+      if (Array.isArray(routes.kaufland) && !routes.kaufland.some(c => c.id === "angebote_food")) {
+        const idx = routes.kaufland.findIndex(c => c.id === "vorrat");
+        const entry = { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" };
+        if (idx >= 0) routes.kaufland.splice(idx + 1, 0, entry);
+        else routes.kaufland.push(entry);
+      }
+      return routes;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.items && parsed.routes) {
+            ensureOfferCategory(parsed.routes);
             if (!parsed.priceMemory) parsed.priceMemory = { aldi: {}, kaufland: {} };
             if (!parsed.updatedAt) parsed.updatedAt = 0;
             return parsed;
@@ -1024,7 +1109,7 @@
       return {
         lastStore: "aldi",
         updatedAt: 0,
-        routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
+        routes: ensureOfferCategory(JSON.parse(JSON.stringify(DEFAULT_ROUTES))),
         items: JSON.parse(JSON.stringify(DEMO_ITEMS)),
         priceMemory: { aldi: {}, kaufland: {} }
       };
@@ -1111,7 +1196,7 @@
         return;
       }
       if (remote.routes && remote.items) {
-        state.routes = remote.routes;
+        state.routes = ensureOfferCategory(remote.routes);
         state.items = {
           aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
           kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
@@ -1290,11 +1375,12 @@
       });
     }
 
-    function addItem(name, qty, catId, priceVal, priceMode) {
+    function addItem(name, qty, catId, priceVal, priceMode, isOffer) {
       const trimmed = name.trim();
       if (!trimmed) return;
       const mult = getQtyMultiplier(qty);
       const parsedPrice = parsePrice(priceVal);
+      const offerFlag = Boolean(isOffer) || catId === "angebote_food";
       let unitPrice = null;
 
       if (parsedPrice !== null) {
@@ -1304,7 +1390,10 @@
         } else {
           unitPrice = parsedPrice;
         }
-        rememberPrice(trimmed, Math.round(unitPrice * 100) / 100);
+        // Angebotspreis überschreibt NICHT den normalen Stamm-Preis im Gedächtnis
+        if (!offerFlag) {
+          rememberPrice(trimmed, Math.round(unitPrice * 100) / 100);
+        }
       } else {
         unitPrice = getRememberedPrice(trimmed);
       }
@@ -1313,8 +1402,9 @@
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: trimmed,
         qty: qty.trim(),
-        cat: catId || guessCategory(trimmed),
+        cat: catId || (offerFlag ? "angebote_food" : guessCategory(trimmed)),
         price: unitPrice,
+        isOffer: offerFlag,
         done: false
       });
       saveState();
@@ -1337,8 +1427,9 @@
     }
 
     function createItemRow(item) {
+      const isOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
       const row = document.createElement("div");
-      row.className = "item-row" + (item.done ? " checked" : "");
+      row.className = "item-row" + (item.done ? " checked" : "") + (isOffer ? " is-offer" : "");
       row.addEventListener("click", () => toggleItem(item.id));
 
       const circle = document.createElement("div");
@@ -1354,6 +1445,12 @@
         text.appendChild(q);
       }
       text.appendChild(document.createTextNode(item.name));
+      if (isOffer) {
+        const badge = document.createElement("span");
+        badge.className = "offer-badge";
+        badge.textContent = "Angebot";
+        text.appendChild(badge);
+      }
 
       const priceBtn = document.createElement("button");
       const unitPrice = parsePrice(item.price);
@@ -1434,7 +1531,7 @@
           if (catItems.length === 0) return;
 
           const sec = document.createElement("section");
-          sec.className = "cat-section";
+          sec.className = "cat-section" + (cat.id === "angebote_food" ? " offer-section" : "");
 
           const head = document.createElement("div");
           head.className = "cat-header";
@@ -1549,6 +1646,8 @@
       const inp = document.getElementById("priceModalInput");
       const curTotal = parsePrice(item.price) !== null ? getItemLineTotal(item) : null;
       modalPriceMode = "total";
+      modalIsOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
+      document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
       inp.value = curTotal !== null ? curTotal.toFixed(2).replace(".", ",") : "";
       updateModalPriceModeUI();
       document.getElementById("priceModal").classList.add("open");
@@ -1566,14 +1665,21 @@
       if (!item) { closePriceModal(); return; }
       const mult = getQtyMultiplier(item.qty);
       const val = parsePrice(document.getElementById("priceModalInput").value);
+      const wasOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
+      item.isOffer = modalIsOffer;
+      if (modalIsOffer && !wasOffer) {
+        item.cat = "angebote_food";
+      } else if (!modalIsOffer && item.cat === "angebote_food") {
+        item.cat = guessCategory(item.name);
+      }
       if (val === null) {
         item.price = null;
       } else if (modalPriceMode === "total" && mult > 1) {
         item.price = Math.round((val / mult) * 10000) / 10000;
-        rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
+        if (!modalIsOffer) rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
       } else {
         item.price = val;
-        rememberPrice(item.name, val);
+        if (!modalIsOffer) rememberPrice(item.name, val);
       }
       saveState();
       renderAll();
@@ -1767,8 +1873,26 @@
       updateAddPriceModeUI();
     });
 
+    const btnOfferToggle = document.getElementById("btnOfferToggle");
+
+    btnOfferToggle.addEventListener("click", () => {
+      isOfferMode = !isOfferMode;
+      btnOfferToggle.classList.toggle("active", isOfferMode);
+      if (isOfferMode) {
+        selectCat.value = "angebote_food";
+        manualCatSelected = true;
+      } else {
+        manualCatSelected = false;
+        selectCat.value = guessCategory(inputName.value);
+      }
+    });
+
     selectCat.addEventListener("change", () => {
       manualCatSelected = true;
+      if (selectCat.value === "angebote_food") {
+        isOfferMode = true;
+        btnOfferToggle.classList.add("active");
+      }
     });
 
     function handleAdd() {
@@ -1776,12 +1900,14 @@
         inputName.focus();
         return;
       }
-      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value, addPriceMode);
+      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode);
       inputName.value = "";
       inputQty.value = "";
       inputPrice.value = "";
       manualCatSelected = false;
       manualPriceEdited = false;
+      isOfferMode = false;
+      btnOfferToggle.classList.remove("active");
       addPriceMode = "total";
       updateAddPriceModeUI();
       selectCat.value = "sonstiges";
@@ -1801,6 +1927,10 @@
     document.getElementById("modalModeUnit").addEventListener("click", () => {
       modalPriceMode = "unit";
       updateModalPriceModeUI();
+    });
+    document.getElementById("modalOfferToggle").addEventListener("click", () => {
+      modalIsOffer = !modalIsOffer;
+      document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
     });
 
     document.getElementById("btnClosePrice").addEventListener("click", closePriceModal);
