@@ -294,8 +294,8 @@
       color: #ffffff;
       border: none;
       border-radius: 11px;
-      padding: 11px 18px;
-      font-size: 0.98rem;
+      padding: 11px 13px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -992,7 +992,7 @@
         <div class="add-subrow">
           <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
           <button type="button" class="btn-offer-toggle" id="btnOfferToggle" title="Als Nahrungsmittel-Angebot (Rot-Blau) markieren">🔥 Angebot</button>
-          <button class="btn-add" id="btnAdd">+ Drauf</button>
+          <button class="btn-add" id="btnAdd">+ Hinzufügen</button>
         </div>
       </section>
 
@@ -1262,6 +1262,7 @@
     let addPriceMode = "total"; // "total" = eingegebener Preis ist Gesamtpreis, "unit" = Stückpreis
     let modalPriceMode = "total";
     let editingPriceItemId = null;
+    let quickPfandCatId = null;
     let pendingUpload = false;
     let isUploading = false;
     let syncEventSource = null;
@@ -1823,6 +1824,10 @@
           addBtn.title = `Artikel in „${cat.name}“ eintragen`;
           const pickThisCategory = (e) => {
             if (e) e.stopPropagation();
+            if (cat.id === "pfand" || cat.id === "kl_pfand") {
+              openPfandQuickModal(cat.id);
+              return;
+            }
             selectCat.value = cat.id;
             manualCatSelected = true;
             if (cat.id === "angebote_food") {
@@ -1940,12 +1945,29 @@
       }
     }
 
+    function openPfandQuickModal(catId) {
+      editingPriceItemId = null;
+      quickPfandCatId = catId;
+      document.getElementById("priceModalTitle").textContent = "♻️ Pfandbon eintragen";
+      document.getElementById("priceModalHint").textContent = "Einfach nur den Pfandbetrag in Euro eintippen (z. B. 4,25) – wird automatisch abgezogen.";
+      document.getElementById("modalPriceModeBar").classList.remove("visible");
+      document.getElementById("modalOfferToggle").style.display = "none";
+      document.getElementById("btnClearPrice").textContent = "Abbrechen";
+      const inp = document.getElementById("priceModalInput");
+      inp.value = "";
+      document.getElementById("priceModal").classList.add("open");
+      setTimeout(() => { inp.focus(); }, 50);
+    }
+
     function openPriceModal(itemId) {
       const item = state.items[currentStore].find(i => i.id === itemId);
       if (!item) return;
+      quickPfandCatId = null;
       editingPriceItemId = itemId;
       const mult = getQtyMultiplier(item.qty);
       const credit = isCreditItem(item);
+      document.getElementById("modalOfferToggle").style.display = credit ? "none" : "block";
+      document.getElementById("btnClearPrice").textContent = "Löschen";
       document.getElementById("priceModalTitle").textContent = mult > 1
         ? `${credit ? "Pfand-Abzug" : "Preis"}: ${item.qty} ${item.name}`
         : `${credit ? "Pfand-Abzug" : "Preis"}: ${item.name}`;
@@ -1967,10 +1989,19 @@
 
     function closePriceModal() {
       editingPriceItemId = null;
+      quickPfandCatId = null;
       document.getElementById("priceModal").classList.remove("open");
     }
 
     function savePriceModal() {
+      if (quickPfandCatId !== null) {
+        const val = parsePrice(document.getElementById("priceModalInput").value);
+        if (val !== null && val > 0) {
+          addItem("Pfandbon", "", quickPfandCatId, val, "total", false);
+        }
+        closePriceModal();
+        return;
+      }
       if (editingPriceItemId === null) return;
       const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
       if (!item) { closePriceModal(); return; }
@@ -2208,11 +2239,16 @@
     });
 
     function handleAdd() {
-      if (!inputName.value.trim()) {
+      const isPfandCat = selectCat.value === "pfand" || selectCat.value === "kl_pfand";
+      let itemName = inputName.value.trim();
+      if (!itemName && isPfandCat && inputPrice.value.trim()) {
+        itemName = "Pfandbon";
+      }
+      if (!itemName) {
         inputName.focus();
         return;
       }
-      addItem(inputName.value, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode);
+      addItem(itemName, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode);
       inputName.value = "";
       inputQty.value = "";
       inputPrice.value = "";
