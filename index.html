@@ -480,6 +480,12 @@
       background: transparent;
     }
 
+    .price-pill.credit {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: var(--success);
+    }
+
     .price-pill:hover, .price-pill:active {
       border-color: var(--accent);
       background: var(--accent-soft);
@@ -1520,7 +1526,7 @@
     function parsePrice(val) {
       if (val === null || val === undefined || val === "") return null;
       if (typeof val === "number") return isFinite(val) && val >= 0 ? Math.round(val * 10000) / 10000 : null;
-      const cleaned = String(val).replace(/€/g, "").replace(/\s+/g, "").replace(",", ".");
+      const cleaned = String(val).replace(/[€\-+]/g, "").replace(/\s+/g, "").replace(",", ".");
       if (!cleaned) return null;
       const num = parseFloat(cleaned);
       return isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : null;
@@ -1545,10 +1551,15 @@
       return isFinite(n) && n > 0 ? n : 1;
     }
 
+    function isCreditItem(item) {
+      return item && (item.cat === "pfand" || item.cat === "kl_pfand");
+    }
+
     function getItemLineTotal(item) {
       const p = parsePrice(item.price);
       if (p === null) return 0;
-      return Math.round(p * getQtyMultiplier(item.qty) * 100) / 100;
+      const total = Math.round(p * getQtyMultiplier(item.qty) * 100) / 100;
+      return isCreditItem(item) ? -Math.abs(total) : total;
     }
 
     function rememberPrice(name, price) {
@@ -1619,6 +1630,8 @@
       const mult = getQtyMultiplier(qty);
       const parsedPrice = parsePrice(priceVal);
       const offerFlag = Boolean(isOffer) || catId === "angebote_food";
+      const finalCat = catId || (offerFlag ? "angebote_food" : guessCategory(trimmed));
+      const isCredit = finalCat === "pfand" || finalCat === "kl_pfand";
       let unitPrice = null;
 
       if (parsedPrice !== null) {
@@ -1628,11 +1641,11 @@
         } else {
           unitPrice = parsedPrice;
         }
-        // Angebotspreis überschreibt NICHT den normalen Stamm-Preis im Gedächtnis
-        if (!offerFlag) {
+        // Angebotspreis & Pfandbon überschreiben NICHT den normalen Stamm-Preis im Gedächtnis
+        if (!offerFlag && !isCredit) {
           rememberPrice(trimmed, Math.round(unitPrice * 100) / 100);
         }
-      } else {
+      } else if (!isCredit) {
         unitPrice = getRememberedPrice(trimmed);
       }
 
@@ -1640,7 +1653,7 @@
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: trimmed,
         qty: formatQtyInput(qty),
-        cat: catId || (offerFlag ? "angebote_food" : guessCategory(trimmed)),
+        cat: finalCat,
         price: unitPrice,
         isOffer: offerFlag,
         done: false
@@ -1695,13 +1708,16 @@
       if (unitPrice !== null) {
         const mult = getQtyMultiplier(item.qty);
         const lineTotal = getItemLineTotal(item);
-        priceBtn.className = "price-pill";
+        const credit = isCreditItem(item);
+        priceBtn.className = "price-pill" + (credit ? " credit" : "");
         priceBtn.textContent = formatEuro(lineTotal);
-        priceBtn.title = mult !== 1 ? `${mult} × ${formatEuro(unitPrice)} (antippen zum Ändern)` : "Preis ändern";
+        priceBtn.title = credit
+          ? "Pfand-Abzug (wird von der Summe abgezogen)"
+          : (mult !== 1 ? `${mult} × ${formatEuro(unitPrice)} (antippen zum Ändern)` : "Preis ändern");
       } else {
         priceBtn.className = "price-pill empty";
-        priceBtn.textContent = "+ €";
-        priceBtn.title = "Preis eintragen";
+        priceBtn.textContent = isCreditItem(item) ? "- €" : "+ €";
+        priceBtn.title = isCreditItem(item) ? "Pfand-Gutschrift eintragen" : "Preis eintragen";
       }
       priceBtn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -1929,14 +1945,17 @@
       if (!item) return;
       editingPriceItemId = itemId;
       const mult = getQtyMultiplier(item.qty);
+      const credit = isCreditItem(item);
       document.getElementById("priceModalTitle").textContent = mult > 1
-        ? `Preis: ${item.qty} ${item.name}`
-        : `Preis: ${item.name}`;
-      document.getElementById("priceModalHint").textContent = mult > 1
-        ? "Gib den Preis ein und wähle unten, ob es der Gesamtpreis oder der Stückpreis ist."
-        : "Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.";
+        ? `${credit ? "Pfand-Abzug" : "Preis"}: ${item.qty} ${item.name}`
+        : `${credit ? "Pfand-Abzug" : "Preis"}: ${item.name}`;
+      document.getElementById("priceModalHint").textContent = credit
+        ? "Pfandbetrag in Euro (z. B. 4,25) – wird automatisch als Abzug von der Summe gerechnet."
+        : (mult > 1
+          ? "Gib den Preis ein und wähle unten, ob es der Gesamtpreis oder der Stückpreis ist."
+          : "Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.");
       const inp = document.getElementById("priceModalInput");
-      const curTotal = parsePrice(item.price) !== null ? getItemLineTotal(item) : null;
+      const curTotal = parsePrice(item.price) !== null ? Math.abs(getItemLineTotal(item)) : null;
       modalPriceMode = "total";
       modalIsOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
       document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
@@ -1968,10 +1987,10 @@
         item.price = null;
       } else if (modalPriceMode === "total" && mult > 1) {
         item.price = Math.round((val / mult) * 10000) / 10000;
-        if (!modalIsOffer) rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
+        if (!modalIsOffer && !isCreditItem(item)) rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
       } else {
         item.price = val;
-        if (!modalIsOffer) rememberPrice(item.name, val);
+        if (!modalIsOffer && !isCreditItem(item)) rememberPrice(item.name, val);
       }
       saveState();
       renderAll();
