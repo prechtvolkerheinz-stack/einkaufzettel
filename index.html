@@ -1103,60 +1103,123 @@
         { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
       ],
       kaufland: [
-        { id: "obst", name: "🍎 Obst & Gemüse" },
-        { id: "backwaren", name: "🥖 Backwaren & Brot" },
-        { id: "kuehlregal", name: "🧀 Käse, Wurst & Molkerei" },
-        { id: "fleisch", name: "🥩 Fleisch & Geflügel" },
-        { id: "vorrat", name: "🍝 Grundnahrungsmittel & Konserven" },
+        { id: "kl_pfand", name: "♻️ Pfand / Leergut" },
+        { id: "kl_oel_essig", name: "🫒 Öl & Essig" },
+        { id: "kl_obst_gemuese", name: "🍎 Obst & Gemüse" },
+        { id: "kl_sossen_dosen", name: "🥫 Soßen, Dosen & Gläser (Gemüse & Obst)" },
+        { id: "kl_reis_nudeln", name: "🍝 Reis, Fertiggerichte & Nudeln" },
+        { id: "kl_zucker_mehl", name: "🌾 Zucker & Mehl" },
+        { id: "kl_kaffee_tee", name: "☕ Kaffee & Tee" },
+        { id: "kl_baeckerei", name: "🥖 Bäckerei & Backwaren" },
+        { id: "kl_tiefkuehl", name: "❄️ Tiefkühlware (Fisch, Geflügel, Pommes, Pizza, Gemüse, Kuchen)" },
+        { id: "kl_gewuerze", name: "🧂 Gewürze" },
+        { id: "kl_suessigkeiten", name: "🍫 Süßigkeiten & Knabberkram" },
+        { id: "kl_molkerei", name: "🧀 Molkerei, Käse, Milch, Butter & Eier" },
         { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" },
-        { id: "fruehstueck", name: "☕ Kaffee, Tee & Frühstück" },
-        { id: "snacks", name: "🍫 Süßes & Knabberkram" },
-        { id: "tiefkuehl", name: "❄️ Tiefkühlkost" },
-        { id: "drogerie", name: "🧻 Drogerie & Haushalt" },
-        { id: "getraenke", name: "🥤 Getränke" },
+        { id: "kl_wursttheke", name: "🥩 Wurstfrischetheke" },
+        { id: "kl_kuehlwaren", name: "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)" },
+        { id: "kl_nonfood", name: "🛍️ Non-Food" },
+        { id: "kl_drogerie", name: "🧻 Drogerie & Haushalt" },
+        { id: "kl_getraenke_weine", name: "🥤 Getränke & Weine" },
+        { id: "kl_eis", name: "🍨 Eis" },
         { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
       ]
     };
 
     // Automatische Kategorie-Erkennung nach Stichwörtern (pro Laden passend)
     const KEYWORDS = {
+      // Aldi Nord Kategorien
       pfand: ["pfand", "leergut", "pfandflasche"],
-      obst: ["apfel", "äpfel", "banane", "tomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter", "frische insel"],
+      obst: ["apfel", "äpfel", "banane", "tomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter", "petersilie", "ingwer", "frische insel"],
       gewuerze_eier: ["eier", "ei ", "gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi"],
       backwaren: ["brot", "brötchen", "toast", "croissant", "baguette", "kuchen", "brezel", "hörnchen", "gebäck", "backshop"],
       kaffee_suesses: ["kaffee", "tee", "schokolade", "kekse", "gummibärchen", "pralinen", "spekulatius", "waffel", "riegel", "bonbon", "kakao", "marmelade", "honig", "nutella", "filter"],
       frische_kuehlung: ["frisch", "fertigsalat", "smoothie", "wrap", "sandwich", "antipasti", "hummus", "fisch", "lachs"],
       fleisch: ["fleisch", "hack", "hähnchen", "pute", "schnitzel", "steak", "bratwurst", "gulasch", "kotelett", "geschnetzeltes"],
-      grundnahrung: ["nudel", "spaghetti", "reis", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "senf", "ketchup", "mayo", "linsen", "bohnen", "erbsen", "pesto", "müsli", "haferflocken", "cornflakes"],
-      wurst: ["wurst", "schinken", "salami", "aufschnitt", "mortadella", "leberwurst", "fleischwurst", "würstchen", "bockwurst", "mettwurst", "speck", "bacon"],
+      grundnahrung: ["nudel", "spaghetti", "reis", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "senf", "ketchup", "mayo", "linsen", "bohnen", "erbsen", "pesto", "müsli", "haferflocken", "cornflakes", "ravioli", "grieß"],
+      wurst: ["wurst", "schinken", "salami", "aufschnitt", "mortadella", "leberwurst", "fleischwurst", "würstchen", "bockwurst", "mettwurst", "speck", "bacon", "lyoner", "teewurst", "bierwurst", "corned beef"],
       zucker_mehl_milch: ["zucker", "mehl", "milch", "h-milch", "hafermilch", "margarine", "wein", "rotwein", "weißwein", "sekt", "prosecco", "backpulver", "vanillezucker"],
-      molkerei: ["butter", "käse", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "hefe", "gouda", "camembert", "kefir", "buttermilch"],
-      tiefkuehl: ["pizza", "pommes", "eis", "tiefkühl", "tk", "spinat", "fischstäbchen", "flammkuchen", "gemüsemix", "tk-"],
-      getraenke: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite"],
+      molkerei: ["butter", "käse", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "hefe", "gouda", "camembert", "kefir", "buttermilch", "streichfett"],
+      tiefkuehl: ["pizza", "pommes", "eis", "tiefkühl", "tk", "spinat", "fischstäbchen", "flammkuchen", "gemüsemix", "tk-", "schlemmerfilet"],
+      getraenke: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite", "crazy wolf", "energy"],
       hygiene_tier: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "taschentücher", "hygiene", "binden", "tampon", "feuchttücher", "katzenfutter", "hundefutter", "tiernahrung", "katzenstreu", "leckerli"],
-      drogerie_snacks: ["waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "alufolie", "backpapier", "chips", "nüsse", "salzstangen", "flips", "popcorn", "schnaps", "wodka", "rum", "gin", "likör", "alkohol"],
+      drogerie_snacks: ["waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "bodylotion", "alufolie", "backpapier", "chips", "nüsse", "erdnüsse", "salzstangen", "flips", "popcorn", "schnaps", "wodka", "rum", "gin", "likör", "alkohol"],
       aktionen: ["aktion", "angebot", "non-food"],
-      // Kaufland-spezifische Kategorien
-      kuehlregal: ["milch", "butter", "käse", "joghurt", "quark", "sahne", "wurst", "schinken", "salami", "aufschnitt", "eier", "margarine", "frischkäse", "mozzarella", "schmand", "pudding", "hefe"],
-      vorrat: ["nudel", "spaghetti", "reis", "mehl", "zucker", "salz", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "brühe", "senf", "ketchup", "mayo", "gewürz", "linsen", "bohnen", "erbsen", "pesto"],
-      fruehstueck: ["kaffee", "tee", "marmelade", "honig", "nutella", "müsli", "haferflocken", "cornflakes", "kakao", "filter"],
-      snacks: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel"],
-      drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "alufolie", "backpapier"]
+      // Kaufland-spezifische Kategorien (Lünen – echte neue Laufroute)
+      kl_pfand: ["pfand", "leergut", "pfandflasche"],
+      kl_oel_essig: ["öl", "rapsöl", "olivenöl", "sonnenblumenöl", "essig", "balsamico"],
+      kl_obst_gemuese: ["apfel", "äpfel", "banane", "tomate", "rispentomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "ingwer", "petersilie", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter"],
+      kl_sossen_dosen: ["soße", "sauce", "tomatensoße", "senf", "dijon", "ketchup", "mayo", "pesto", "tomatenmark", "dose", "glas", "brechbohnen", "bohnen", "erbsen", "mais", "gurkenglas", "apfelmus", "pfirsich", "kirschen", "konserve", "suppe"],
+      kl_reis_nudeln: ["reis", "nudel", "spaghetti", "penne", "fusilli", "ravioli", "fertiggericht", "lasagne", "grieß", "hartweizengrieß", "linsen", "müsli", "haferflocken"],
+      kl_zucker_mehl: ["zucker", "mehl", "backpulver", "vanillezucker", "puderzucker", "stärke", "hefe"],
+      kl_kaffee_tee: ["kaffee", "tee", "espresso", "kakao", "kaffeefilter", "filter", "kapsel", "pads"],
+      kl_baeckerei: ["brot", "brötchen", "toast", "croissant", "brezel", "hörnchen", "gebäck", "bäcker", "kuchen", "muffin"],
+      kl_tiefkuehl: ["schlemmerfilet", "fischstäbchen", "tk", "tiefkühl", "pommes", "baguette", "pizza", "flammkuchen", "spinat", "tk-gemüse", "aufback", "tk-kuchen", "iglo", "frosta"],
+      kl_gewuerze: ["gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi", "muskat", "knoblauchpulver"],
+      kl_suessigkeiten: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "erdnüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel", "bonbon", "popcorn", "flips"],
+      kl_molkerei: ["milch", "h-milch", "butter", "mischstreichfett", "margarine", "käse", "gouda", "camembert", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "eier", "ei "],
+      kl_wursttheke: ["frischetheke", "wursttheke", "aufschnitt theke"],
+      kl_kuehlwaren: ["aufschnitt", "hack", "hackfleisch", "hähnchen", "geflügel", "pute", "rind", "schwein", "kotelett", "nacken", "schnitzel", "steak", "gulasch", "bratwurst", "wurst", "fleischwurst", "rotwurst", "teewurst", "leberwurst", "lyoner", "schinken", "kochschinken", "salami", "bierwurst", "corned beef", "frühstücksfleisch", "speck", "bacon"],
+      kl_nonfood: ["nonfood", "non-food", "batterie", "glühbirne", "pfanne", "topf", "schreibwaren", "kerze"],
+      kl_drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "bodylotion", "alufolie", "backpapier"],
+      kl_getraenke_weine: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite", "crazy wolf", "energy", "wein", "vino", "rotwein", "weißwein", "sekt", "prosecco"],
+      kl_eis: ["eis", "eiscreme", "magnum", "stieleis", "waffeleis", "sorbet"]
+    };
+
+    // Echte Kaufland-Stammpreise vom Kassenbon (19.12.2026) als Start-Gedächtnis
+    const DEFAULT_KAUFLAND_PRICES = {
+      "rapsöl": 1.69,
+      "knoblauch": 1.29,
+      "erdnüsse": 2.29,
+      "möhren": 1.49,
+      "petersilie": 0.89,
+      "hartweizengrieß": 0.69,
+      "eier": 2.49,
+      "mischstreichfett": 0.99,
+      "butter": 0.99,
+      "joghurt": 2.19,
+      "h-milch": 0.95,
+      "milch": 0.95,
+      "camembert": 0.99,
+      "gouda": 2.69,
+      "schlemmerfilet": 2.99,
+      "brechbohnen": 2.39,
+      "senf": 2.79,
+      "spaghetti": 1.69,
+      "ravioli": 2.99,
+      "hackfleisch": 6.66,
+      "frühstücksfleisch": 2.00,
+      "kammkotelett": 3.29,
+      "bierwurst": 0.99,
+      "salami": 1.59,
+      "schwarzwälder schinken": 2.49,
+      "kochschinken": 1.49,
+      "lyoner": 0.89,
+      "leberwurst": 0.99,
+      "teewurst": 0.99,
+      "fleischwurst": 3.49,
+      "fleischrotwurst": 0.99,
+      "corned beef": 2.99,
+      "bodylotion": 1.19,
+      "cola": 2.94,
+      "eistee": 4.74,
+      "crazy wolf": 0.39,
+      "weißwein": 1.99
     };
 
     // Beispiel-Einträge beim allerersten Start zum Ausprobieren
     const DEMO_ITEMS = {
       aldi: [
         { id: 1, name: "Äpfel", qty: "1 Netz", cat: "obst", done: false },
-        { id: 2, name: "Eier", qty: "10er", cat: "gewuerze_eier", done: false },
+        { id: 2, name: "Eier", qty: "1x", cat: "gewuerze_eier", done: false },
         { id: 3, name: "Brot", qty: "1x", cat: "backwaren", done: false },
         { id: 4, name: "Milch", qty: "2x", cat: "zucker_mehl_milch", done: false },
         { id: 5, name: "Toilettenpapier", qty: "1x", cat: "hygiene_tier", done: false }
       ],
       kaufland: [
-        { id: 101, name: "Kaffee", qty: "1x", cat: "fruehstueck", done: false },
-        { id: 102, name: "Gurke", qty: "1x", cat: "obst", done: false },
-        { id: 103, name: "Nudeln", qty: "2x", cat: "vorrat", done: false }
+        { id: 101, name: "Kaffee", qty: "1x", cat: "kl_kaffee_tee", done: false },
+        { id: 102, name: "Gurke", qty: "1x", cat: "kl_obst_gemuese", done: false },
+        { id: 103, name: "Nudeln", qty: "2x", cat: "kl_reis_nudeln", done: false }
       ]
     };
 
@@ -1199,21 +1262,66 @@
     let syncTimer = null;
     let pollTimer = null;
 
-    function ensureOfferCategory(routes) {
-      if (!routes) return routes;
-      if (Array.isArray(routes.aldi) && !routes.aldi.some(c => c.id === "angebote_food")) {
-        const idx = routes.aldi.findIndex(c => c.id === "grundnahrung");
+    function migrateState(s) {
+      if (!s) return s;
+      let changed = false;
+      if (!s.routes) s.routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES));
+      if (!s.items) s.items = JSON.parse(JSON.stringify(DEMO_ITEMS));
+      if (!s.priceMemory) s.priceMemory = { aldi: {}, kaufland: {} };
+      if (!s.priceMemory.aldi) s.priceMemory.aldi = {};
+      if (!s.priceMemory.kaufland) s.priceMemory.kaufland = {};
+
+      // Aldi Nord: Angebotskörbe sicherstellen
+      if (Array.isArray(s.routes.aldi) && !s.routes.aldi.some(c => c.id === "angebote_food")) {
+        const idx = s.routes.aldi.findIndex(c => c.id === "grundnahrung");
         const entry = { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote (Körbe)" };
-        if (idx >= 0) routes.aldi.splice(idx + 1, 0, entry);
-        else routes.aldi.push(entry);
+        if (idx >= 0) s.routes.aldi.splice(idx + 1, 0, entry);
+        else s.routes.aldi.push(entry);
+        changed = true;
       }
-      if (Array.isArray(routes.kaufland) && !routes.kaufland.some(c => c.id === "angebote_food")) {
-        const idx = routes.kaufland.findIndex(c => c.id === "vorrat");
-        const entry = { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" };
-        if (idx >= 0) routes.kaufland.splice(idx + 1, 0, entry);
-        else routes.kaufland.push(entry);
+
+      // Kaufland: einmalig vom alten groben Entwurf auf Volkers echte neue Laufroute umstellen
+      if (Array.isArray(s.routes.kaufland) && !s.routes.kaufland.some(c => c.id === "kl_oel_essig")) {
+        s.routes.kaufland = JSON.parse(JSON.stringify(DEFAULT_ROUTES.kaufland));
+        const mapOldToNew = {
+          obst: "kl_obst_gemuese",
+          backwaren: "kl_baeckerei",
+          kuehlregal: "kl_molkerei",
+          fleisch: "kl_kuehlwaren",
+          vorrat: "kl_reis_nudeln",
+          fruehstueck: "kl_kaffee_tee",
+          snacks: "kl_suessigkeiten",
+          tiefkuehl: "kl_tiefkuehl",
+          drogerie: "kl_drogerie",
+          getraenke: "kl_getraenke_weine",
+          angebote_food: "angebote_food",
+          sonstiges: "sonstiges"
+        };
+        if (Array.isArray(s.items.kaufland)) {
+          s.items.kaufland.forEach(it => {
+            if (mapOldToNew[it.cat]) it.cat = mapOldToNew[it.cat];
+          });
+        }
+        changed = true;
       }
-      return routes;
+
+      // Kaufland-Bezeichnung für Kühlwaren inkl. Aufschnitt aktuell halten
+      if (Array.isArray(s.routes.kaufland)) {
+        const kw = s.routes.kaufland.find(c => c.id === "kl_kuehlwaren");
+        if (kw && !kw.name.includes("Aufschnitt")) {
+          kw.name = "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)";
+          changed = true;
+        }
+      }
+
+      // Echte Kaufland-Bon-Preise ergänzen (ohne manuell geänderte Preise zu überschreiben)
+      for (const [k, v] of Object.entries(DEFAULT_KAUFLAND_PRICES)) {
+        if (s.priceMemory.kaufland[k] === undefined) {
+          s.priceMemory.kaufland[k] = v;
+        }
+      }
+      s._migratedNow = changed;
+      return s;
     }
 
     function loadState() {
@@ -1222,20 +1330,18 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.items && parsed.routes) {
-            ensureOfferCategory(parsed.routes);
-            if (!parsed.priceMemory) parsed.priceMemory = { aldi: {}, kaufland: {} };
             if (!parsed.updatedAt) parsed.updatedAt = 0;
-            return parsed;
+            return migrateState(parsed);
           }
         }
       } catch (e) {}
-      return {
+      return migrateState({
         lastStore: "aldi",
         updatedAt: 0,
-        routes: ensureOfferCategory(JSON.parse(JSON.stringify(DEFAULT_ROUTES))),
+        routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
         items: JSON.parse(JSON.stringify(DEMO_ITEMS)),
         priceMemory: { aldi: {}, kaufland: {} }
-      };
+      });
     }
 
     function setSyncBadge(mode, label) {
@@ -1319,15 +1425,26 @@
         return;
       }
       if (remote.routes && remote.items) {
-        state.routes = ensureOfferCategory(remote.routes);
-        state.items = {
-          aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
-          kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
-        };
-        state.priceMemory = remote.priceMemory || { aldi: {}, kaufland: {} };
-        state.updatedAt = remote.updatedAt || Date.now();
+        const merged = migrateState({
+          lastStore: currentStore,
+          updatedAt: remote.updatedAt || Date.now(),
+          routes: remote.routes,
+          items: {
+            aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
+            kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
+          },
+          priceMemory: remote.priceMemory || { aldi: {}, kaufland: {} }
+        });
+        state.routes = merged.routes;
+        state.items = merged.items;
+        state.priceMemory = merged.priceMemory;
+        state.updatedAt = merged.updatedAt;
         saveLocalOnly();
         renderAll();
+        if (merged._migratedNow) {
+          state.updatedAt = Date.now();
+          pushToCloud();
+        }
       }
       setSyncBadge("live", "Live");
     }
