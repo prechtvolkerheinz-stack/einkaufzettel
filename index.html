@@ -1122,7 +1122,7 @@
         { id: "kl_suessigkeiten", name: "🍫 Süßigkeiten & Knabberkram" },
         { id: "kl_molkerei", name: "🧀 Molkerei, Käse, Milch, Butter & Eier" },
         { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" },
-        { id: "kl_wursttheke", name: "🥩 Wurstfrischetheke" },
+        { id: "kl_wursttheke", name: "🥩 Wurst-Käse-Frischtheke" },
         { id: "kl_kuehlwaren", name: "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)" },
         { id: "kl_nonfood", name: "🛍️ Non-Food" },
         { id: "kl_drogerie", name: "🧻 Drogerie & Haushalt" },
@@ -1164,7 +1164,7 @@
       kl_gewuerze: ["gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi", "muskat", "knoblauchpulver"],
       kl_suessigkeiten: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "erdnüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel", "bonbon", "popcorn", "flips"],
       kl_molkerei: ["milch", "h-milch", "butter", "mischstreichfett", "margarine", "käse", "gouda", "camembert", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "eier", "ei "],
-      kl_wursttheke: ["frischetheke", "wursttheke", "aufschnitt theke"],
+      kl_wursttheke: ["frischetheke", "frischtheke", "wursttheke", "käsetheke", "aufschnitt theke"],
       kl_kuehlwaren: ["aufschnitt", "hack", "hackfleisch", "hähnchen", "geflügel", "pute", "rind", "schwein", "kotelett", "nacken", "schnitzel", "steak", "gulasch", "bratwurst", "wurst", "fleischwurst", "rotwurst", "teewurst", "leberwurst", "lyoner", "schinken", "kochschinken", "salami", "bierwurst", "corned beef", "frühstücksfleisch", "speck", "bacon"],
       kl_nonfood: ["nonfood", "non-food", "batterie", "glühbirne", "pfanne", "topf", "schreibwaren", "kerze"],
       kl_drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "bodylotion", "alufolie", "backpapier"],
@@ -1312,11 +1312,16 @@
         changed = true;
       }
 
-      // Kaufland-Bezeichnung für Kühlwaren inkl. Aufschnitt aktuell halten
+      // Kaufland-Bezeichnungen aktuell halten
       if (Array.isArray(s.routes.kaufland)) {
         const kw = s.routes.kaufland.find(c => c.id === "kl_kuehlwaren");
         if (kw && !kw.name.includes("Aufschnitt")) {
           kw.name = "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)";
+          changed = true;
+        }
+        const wt = s.routes.kaufland.find(c => c.id === "kl_wursttheke");
+        if (wt && wt.name !== "🥩 Wurst-Käse-Frischtheke") {
+          wt.name = "🥩 Wurst-Käse-Frischtheke";
           changed = true;
         }
       }
