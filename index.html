@@ -1074,6 +1074,7 @@
           <button type="button" class="mode-pill active" id="modalModeTotal">Gesamt</button>
           <button type="button" class="mode-pill" id="modalModeUnit">Je Stück</button>
         </div>
+        <select id="modalCatSelect" class="select-cat" style="width:100%; margin-bottom:12px;" aria-label="Kategorie ändern"></select>
         <button type="button" class="btn-offer-toggle" id="modalOfferToggle" style="width:100%; margin-bottom:12px;">🔥 Als Angebot markieren (Rot-Blau)</button>
         <div class="price-modal-actions">
           <button class="btn-bottom" id="btnClearPrice">Löschen</button>
@@ -1277,6 +1278,9 @@
       if (!s.priceMemory) s.priceMemory = { aldi: {}, kaufland: {} };
       if (!s.priceMemory.aldi) s.priceMemory.aldi = {};
       if (!s.priceMemory.kaufland) s.priceMemory.kaufland = {};
+      if (!s.categoryMemory) s.categoryMemory = { aldi: {}, kaufland: {} };
+      if (!s.categoryMemory.aldi) s.categoryMemory.aldi = {};
+      if (!s.categoryMemory.kaufland) s.categoryMemory.kaufland = {};
 
       // Aldi Nord: Angebotskörbe sicherstellen
       if (Array.isArray(s.routes.aldi) && !s.routes.aldi.some(c => c.id === "angebote_food")) {
@@ -1384,7 +1388,8 @@
         updatedBy: CLIENT_ID,
         routes: state.routes,
         items: state.items,
-        priceMemory: state.priceMemory || { aldi: {}, kaufland: {} }
+        priceMemory: state.priceMemory || { aldi: {}, kaufland: {} },
+        categoryMemory: state.categoryMemory || { aldi: {}, kaufland: {} }
       };
       fetch(FIREBASE_DB_URL, {
         method: "PUT",
@@ -1445,11 +1450,13 @@
             aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
             kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
           },
-          priceMemory: remote.priceMemory || { aldi: {}, kaufland: {} }
+          priceMemory: remote.priceMemory || { aldi: {}, kaufland: {} },
+          categoryMemory: remote.categoryMemory || { aldi: {}, kaufland: {} }
         });
         state.routes = merged.routes;
         state.items = merged.items;
         state.priceMemory = merged.priceMemory;
+        state.categoryMemory = merged.categoryMemory;
         state.updatedAt = merged.updatedAt;
         saveLocalOnly();
         renderAll();
@@ -1583,8 +1590,31 @@
       return typeof val === "number" ? val : null;
     }
 
+    function rememberCategory(name, catId) {
+      const key = name.trim().toLowerCase();
+      if (!key || !catId) return;
+      // Angebote & Pfand nicht als dauerhafte Stamm-Kategorie überschreiben
+      if (catId === "angebote_food" || catId === "pfand" || catId === "kl_pfand") return;
+      if (!state.categoryMemory) state.categoryMemory = { aldi: {}, kaufland: {} };
+      if (!state.categoryMemory[currentStore]) state.categoryMemory[currentStore] = {};
+      state.categoryMemory[currentStore][key] = catId;
+    }
+
+    function getRememberedCategory(name) {
+      const key = name.trim().toLowerCase();
+      if (!key || !state.categoryMemory || !state.categoryMemory[currentStore]) return null;
+      const catId = state.categoryMemory[currentStore][key];
+      if (!catId) return null;
+      const validIds = new Set(state.routes[currentStore].map(c => c.id));
+      return validIds.has(catId) ? catId : null;
+    }
+
     function guessCategory(text) {
       const lower = text.trim().toLowerCase();
+      if (!lower) return "sonstiges";
+      // 0. Vom Nutzer selbst gelernte Kategorie hat IMMER oberste Priorität!
+      const learned = getRememberedCategory(lower);
+      if (learned) return learned;
       const validIds = new Set(state.routes[currentStore].map(c => c.id));
       // 1. Alles mit "TK" vorne (oder "Tiefkühl" / eindeutige TK-Artikel) hat IMMER Vorrang -> Tiefkühlware!
       if (/^(tk\b|tk-|t\.k\.)/.test(lower) || lower.includes("tiefkühl") || lower.includes("tiefkuehl") || lower.includes("kartoffeltaschen") || lower.includes("nuggets")) {
@@ -1645,7 +1675,7 @@
       }
     }
 
-    function addItem(name, qty, catId, priceVal, priceMode, isOffer) {
+    function addItem(name, qty, catId, priceVal, priceMode, isOffer, learnCategory) {
       const trimmed = name.trim();
       if (!trimmed) return;
       const mult = getQtyMultiplier(qty);
@@ -1654,6 +1684,10 @@
       const finalCat = catId || (offerFlag ? "angebote_food" : guessCategory(trimmed));
       const isCredit = finalCat === "pfand" || finalCat === "kl_pfand";
       let unitPrice = null;
+
+      if (learnCategory && !offerFlag && !isCredit) {
+        rememberCategory(trimmed, finalCat);
+      }
 
       if (parsedPrice !== null) {
         // Wenn Nutzer "Gesamtpreis" für z. B. 2x Eier eingegeben hat, auf Stückpreis umrechnen
@@ -1971,6 +2005,7 @@
       document.getElementById("priceModalTitle").textContent = "♻️ Pfandbon eintragen";
       document.getElementById("priceModalHint").textContent = "Einfach nur den Pfandbetrag in Euro eintippen (z. B. 4,25) – wird automatisch abgezogen.";
       document.getElementById("modalPriceModeBar").classList.remove("visible");
+      document.getElementById("modalCatSelect").style.display = "none";
       document.getElementById("modalOfferToggle").style.display = "none";
       document.getElementById("btnClearPrice").textContent = "Abbrechen";
       const inp = document.getElementById("priceModalInput");
@@ -1986,16 +2021,24 @@
       editingPriceItemId = itemId;
       const mult = getQtyMultiplier(item.qty);
       const credit = isCreditItem(item);
+      const catSel = document.getElementById("modalCatSelect");
+      catSel.innerHTML = "";
+      state.routes[currentStore].forEach((cat, idx) => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = `${idx + 1}. ${cat.name}`;
+        catSel.appendChild(opt);
+      });
+      catSel.value = state.routes[currentStore].some(c => c.id === item.cat) ? item.cat : "sonstiges";
+      catSel.style.display = "block";
       document.getElementById("modalOfferToggle").style.display = credit ? "none" : "block";
       document.getElementById("btnClearPrice").textContent = "Löschen";
       document.getElementById("priceModalTitle").textContent = mult > 1
-        ? `${credit ? "Pfand-Abzug" : "Preis"}: ${item.qty} ${item.name}`
-        : `${credit ? "Pfand-Abzug" : "Preis"}: ${item.name}`;
+        ? `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.qty} ${item.name}`
+        : `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.name}`;
       document.getElementById("priceModalHint").textContent = credit
         ? "Pfandbetrag in Euro (z. B. 4,25) – wird automatisch als Abzug von der Summe gerechnet."
-        : (mult > 1
-          ? "Gib den Preis ein und wähle unten, ob es der Gesamtpreis oder der Stückpreis ist."
-          : "Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.");
+        : "Preis oder Kategorie ändern – beides wird automatisch für nächstes Mal gemerkt.";
       const inp = document.getElementById("priceModalInput");
       const curTotal = parsePrice(item.price) !== null ? Math.abs(getItemLineTotal(item)) : null;
       modalPriceMode = "total";
@@ -2027,12 +2070,17 @@
       if (!item) { closePriceModal(); return; }
       const mult = getQtyMultiplier(item.qty);
       const val = parsePrice(document.getElementById("priceModalInput").value);
-      const wasOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
+      const oldCat = item.cat;
+      const chosenCat = document.getElementById("modalCatSelect").value || oldCat;
       item.isOffer = modalIsOffer;
-      if (modalIsOffer && !wasOffer) {
-        item.cat = "angebote_food";
-      } else if (!modalIsOffer && item.cat === "angebote_food") {
-        item.cat = guessCategory(item.name);
+      item.cat = chosenCat;
+      if (modalIsOffer && chosenCat !== "angebote_food" && oldCat !== "angebote_food") {
+        // Nutzer hat explizit Angebot aktiviert und keine andere Kategorie gewählt
+      }
+      let movedAndLearned = false;
+      if (chosenCat !== oldCat) {
+        rememberCategory(item.name, chosenCat);
+        movedAndLearned = chosenCat !== "angebote_food" && chosenCat !== "pfand" && chosenCat !== "kl_pfand";
       }
       if (val === null) {
         item.price = null;
@@ -2046,6 +2094,9 @@
       saveState();
       renderAll();
       closePriceModal();
+      if (movedAndLearned) {
+        showToast("✅ Verschoben & gemerkt!");
+      }
     }
 
     // URL-Import: Wenn ein geteilter Zettel per Link (z. B. über WhatsApp) geöffnet wird
@@ -2268,7 +2319,7 @@
         inputName.focus();
         return;
       }
-      addItem(itemName, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode);
+      addItem(itemName, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode, manualCatSelected);
       inputName.value = "";
       inputQty.value = "";
       inputPrice.value = "";
@@ -2299,6 +2350,21 @@
     document.getElementById("modalOfferToggle").addEventListener("click", () => {
       modalIsOffer = !modalIsOffer;
       document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
+      const catSel = document.getElementById("modalCatSelect");
+      if (modalIsOffer) {
+        catSel.value = "angebote_food";
+      } else if (catSel.value === "angebote_food" && editingPriceItemId !== null) {
+        const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
+        if (item) catSel.value = guessCategory(item.name);
+      }
+    });
+
+    document.getElementById("modalCatSelect").addEventListener("change", () => {
+      const catSel = document.getElementById("modalCatSelect");
+      if (catSel.value === "angebote_food") {
+        modalIsOffer = true;
+        document.getElementById("modalOfferToggle").classList.add("active");
+      }
     });
 
     document.getElementById("btnClosePrice").addEventListener("click", closePriceModal);
