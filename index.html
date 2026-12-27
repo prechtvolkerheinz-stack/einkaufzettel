@@ -124,14 +124,22 @@
     .sync-pill {
       font-size: 0.76rem;
       font-weight: 700;
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .sync-pill:active {
+      background: rgba(255, 255, 255, 0.32);
     }
 
     .sync-dot {
@@ -960,10 +968,10 @@
       <div class="header-top">
         <div class="app-title">🛒 Unser Einkaufszettel</div>
         <div class="header-actions">
-          <span class="sync-pill" id="syncStatus" title="Live-Verbindung zwischen beiden Handys">
+          <button type="button" class="sync-pill" id="syncStatus" title="Antippen zum sofortigen Live-Abgleich">
             <span class="sync-dot"></span>
             <span id="syncText">Verbinde…</span>
-          </span>
+          </button>
           <button class="icon-btn" id="btnRoute" title="Laufreihenfolge anpassen">↕️ Route</button>
         </div>
       </div>
@@ -1266,6 +1274,7 @@
     let quickPfandCatId = null;
     let pendingUpload = false;
     let isUploading = false;
+    let lastCloudSig = "";
     let syncEventSource = null;
     let syncTimer = null;
     let pollTimer = null;
@@ -1384,6 +1393,7 @@
       isUploading = true;
       setSyncBadge("syncing", "Speichert…");
       const payload = {
+        rev: state.rev || 1,
         updatedAt: state.updatedAt,
         updatedBy: CLIENT_ID,
         routes: state.routes,
@@ -1398,6 +1408,7 @@
       })
         .then(res => {
           if (!res.ok) throw new Error("HTTP " + res.status);
+          lastCloudSig = `${CLIENT_ID}|${payload.rev}|${payload.updatedAt}`;
           pendingUpload = false;
           isUploading = false;
           setSyncBadge("live", "Live");
@@ -1412,6 +1423,7 @@
     function saveState(skipCloud) {
       state.lastStore = currentStore;
       if (!skipCloud) {
+        state.rev = (state.rev || 0) + 1;
         state.updatedAt = Date.now();
       }
       saveLocalOnly();
@@ -1421,29 +1433,30 @@
       }
     }
 
-    function applyCloudData(remote) {
+    function applyCloudData(remote, forceApply) {
       if (!remote || typeof remote !== "object") {
         // Datenbank ist noch komplett leer → unsere erste Liste hochladen
         if (state.updatedAt === 0) state.updatedAt = Date.now();
         pushToCloud();
         return;
       }
-      if (remote.updatedBy === CLIENT_ID) {
+      if (!forceApply && remote.updatedBy === CLIENT_ID) {
         setSyncBadge("live", "Live");
         return;
       }
-      // Wenn wir gerade lokal tippen/hochladen und neuer sind, nicht überschreiben
-      if ((pendingUpload || isUploading) && state.updatedAt >= (remote.updatedAt || 0)) {
+      // Wenn wir gerade aktiv eine eigene Änderung hochladen, diese nicht unterbrechen
+      if (!forceApply && (pendingUpload || isUploading)) {
         return;
       }
-      // Nur neu zeichnen, wenn es wirklich eine neuere Änderung vom anderen Gerät gibt
-      if ((remote.updatedAt || 0) <= (state.updatedAt || 0)) {
+      const sig = `${remote.updatedBy || ""}|${remote.rev || 0}|${remote.updatedAt || 0}`;
+      if (!forceApply && sig === lastCloudSig) {
         setSyncBadge("live", "Live");
         return;
       }
       if (remote.routes && remote.items) {
         const merged = migrateState({
           lastStore: currentStore,
+          rev: Math.max(state.rev || 0, remote.rev || 0),
           updatedAt: remote.updatedAt || Date.now(),
           routes: remote.routes,
           items: {
@@ -1457,10 +1470,13 @@
         state.items = merged.items;
         state.priceMemory = merged.priceMemory;
         state.categoryMemory = merged.categoryMemory;
+        state.rev = merged.rev;
         state.updatedAt = merged.updatedAt;
+        lastCloudSig = sig;
         saveLocalOnly();
         renderAll();
         if (merged._migratedNow) {
+          state.rev = (state.rev || 0) + 1;
           state.updatedAt = Date.now();
           pushToCloud();
         }
@@ -1468,15 +1484,21 @@
       setSyncBadge("live", "Live");
     }
 
-    function fetchCloudOnce() {
-      if (!navigator.onLine || isUploading) {
+    function fetchCloudOnce(forceApply) {
+      if (!navigator.onLine || (isUploading && !forceApply)) {
         if (!navigator.onLine) setSyncBadge("offline", "Offline");
         return;
       }
+      if (forceApply) setSyncBadge("syncing", "Lade…");
       fetch(FIREBASE_DB_URL + "?t=" + Date.now(), { cache: "no-store" })
         .then(res => res.ok ? res.json() : null)
         .then(data => {
-          if (data !== undefined) applyCloudData(data);
+          if (data !== undefined) {
+            applyCloudData(data, forceApply);
+            if (forceApply) {
+              showToast(`🟢 Abgeglichen (${ACTIVE_ROOM})`);
+            }
+          }
         })
         .catch(() => setSyncBadge("offline", "Offline"));
     }
@@ -2393,6 +2415,10 @@
     document.getElementById("btnCloseRouteFoot").addEventListener("click", closeRouteModal);
     document.getElementById("routeModal").addEventListener("click", (e) => {
       if (e.target.id === "routeModal") closeRouteModal();
+    });
+
+    document.getElementById("syncStatus").addEventListener("click", () => {
+      fetchCloudOnce(true);
     });
 
     document.getElementById("btnShare").addEventListener("click", shareList);
