@@ -1425,6 +1425,7 @@
       if (!skipCloud) {
         state.rev = (state.rev || 0) + 1;
         state.updatedAt = Date.now();
+        pendingUpload = true;
       }
       saveLocalOnly();
       if (!skipCloud) {
@@ -2169,13 +2170,19 @@
 
         if (imported.length > 0) {
           state.items[targetStore] = imported;
-          saveState();
+          state.rev = (state.rev || 0) + 1;
+          state.updatedAt = Date.now();
+          pendingUpload = true;
+          saveLocalOnly();
+          pushToCloud();
           // URL sauber aufräumen, damit ein Neuladen nichts doppelt lädt
           const cleanUrl = window.location.origin + window.location.pathname + (ACTIVE_ROOM !== "volker_ise" ? `?liste=${encodeURIComponent(ACTIVE_ROOM)}` : "");
           window.history.replaceState({}, document.title, cleanUrl);
           setTimeout(() => showToast(`✅ Zettel geladen (${imported.length} Artikel)!`), 300);
+          return true;
         }
       } catch (e) {}
+      return false;
     }
 
     // Share / Send sorted list (mit direktem App-Link auf GitHub Pages!)
