@@ -1,4 +1,4 @@
-const CACHE_NAME = "kniffel-v1";
+const CACHE_NAME = "einkaufszettel-v25";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,6 +23,7 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first nur für eigene App-Dateien (Firebase Live-Sync niemals abfangen!)
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
