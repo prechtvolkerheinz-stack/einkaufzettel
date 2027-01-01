@@ -3,40 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#00539f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Einkaufszettel" />
+  <meta name="theme-color" content="#1b4332" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Unser Einkaufszettel – Aldi Nord &amp; Kaufland</title>
+  <title>Unser Kniffel – Spiel &amp; Block (Werbefrei)</title>
   <style>
     :root {
-      --accent: #00539f;
-      --accent-cyan: #00b4dc;
-      --accent-red: #e2001a;
-      --accent-soft: #e6f7fc;
-      --accent-dark: #172b4d;
-      --bg: #f4f6f9;
+      --felt: #1b4332;
+      --felt-dark: #122c21;
+      --felt-soft: #e9f3ee;
+      --gold: #d4a345;
+      --bg: #f4f3ef;
       --card: #ffffff;
-      --text: #1c2430;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --success-soft: #ecfdf3;
-      --danger: #e2001a;
+      --text: #1c2420;
+      --muted: #64746b;
+      --border: #dfe4e0;
+      --danger: #b91c1c;
+      --success: #15803d;
       --radius: 16px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    }
-
-    body.store-kaufland {
-      --accent: #e10915;
-      --accent-cyan: #e10915;
-      --accent-red: #000000;
-      --accent-soft: #fde8e9;
-      --accent-dark: #a8060f;
-      --text: #000000;
+      --shadow: 0 4px 18px rgba(18, 44, 33, 0.08);
     }
 
     * {
@@ -47,823 +33,478 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #e5eaf0;
+      background: #dfe5e1;
       color: var(--text);
       min-height: 100vh;
       display: flex;
       justify-content: center;
     }
 
-    .app-shell {
+    .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 560px;
       min-height: 100vh;
       background: var(--bg);
       display: flex;
       flex-direction: column;
-      box-shadow: 0 0 36px rgba(15, 23, 42, 0.14);
-      position: relative;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.14);
     }
 
     /* Header */
     header {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--felt), var(--felt-dark));
       color: #ffffff;
-      padding: 16px 16px 14px;
+      padding: 14px 14px 12px;
       position: sticky;
       top: 0;
-      z-index: 20;
-      transition: background 0.25s ease;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
-      border-bottom: 4px solid var(--accent-cyan);
-    }
-
-    header::after {
-      content: "";
-      display: block;
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -7px;
-      height: 3px;
-      background: var(--accent-red);
-      pointer-events: none;
-    }
-
-    body.store-kaufland header {
-      border-bottom: 3px solid #000000;
-    }
-
-    body.store-kaufland header::after {
-      display: none;
+      z-index: 30;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
     }
 
     .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .app-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+    .title {
+      font-size: 1.18rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .header-actions {
+    .fair-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(212, 163, 69, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .header-btns {
       display: flex;
-      align-items: center;
       gap: 6px;
+      align-items: center;
     }
 
     .sync-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
       border: none;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
     }
-
-    .sync-pill:active {
-      background: rgba(255, 255, 255, 0.32);
-    }
-
     .sync-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #94a3b8;
-      display: inline-block;
+      background: #cbd5e1;
     }
-
     .sync-pill.live .sync-dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
     .sync-pill.syncing .sync-dot { background: #facc15; }
-    .sync-pill.offline .sync-dot { background: #cbd5e1; }
+    .sync-pill.offline .sync-dot { background: #f87171; }
 
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
+    .btn-top {
       border: none;
-      border-radius: 10px;
-      padding: 7px 11px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.15s ease;
-    }
-
-    .icon-btn:hover, .icon-btn:active {
-      background: rgba(255, 255, 255, 0.3);
-    }
-
-    /* Store Switcher */
-    .store-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.18);
-      padding: 4px;
-      border-radius: 12px;
-    }
-
-    .store-tab {
-      border: none;
-      border-radius: 9px;
-      padding: 10px 12px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      cursor: pointer;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.85);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .store-tab.active {
-      background: #ffffff;
-      color: var(--accent);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-    }
-
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-    }
-
-    .store-tab.active .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Main Content */
-    main {
-      padding: 14px 14px 90px;
-      flex: 1;
-    }
-
-    /* Add Item Card */
-    .add-card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .add-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .input-qty {
-      width: 62px;
-      padding: 12px 6px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.96rem;
-      text-align: center;
-      outline: none;
-      background: #f8fafc;
-    }
-
-    .input-price {
-      width: 78px;
-      padding: 12px 8px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.96rem;
-      text-align: right;
-      outline: none;
-      background: #f8fafc;
-    }
-
-    .input-name {
-      flex: 1;
-      min-width: 0;
-      padding: 12px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 1.02rem;
-      outline: none;
-      background: #f8fafc;
-    }
-
-    .input-qty:focus, .input-name:focus, .input-price:focus, .select-cat:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-
-    .add-subrow {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-      align-items: center;
-    }
-
-    .select-cat {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 10px;
-      border: 1.5px solid var(--border);
-      border-radius: 11px;
-      font-size: 0.92rem;
-      background: #f8fafc;
-      color: var(--text);
-      outline: none;
-    }
-
-    .btn-add {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      border-radius: 11px;
-      padding: 11px 13px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease;
-    }
-
-    .btn-add:hover, .btn-add:active {
-      background: var(--accent-dark);
-    }
-
-    /* Angebot-Umschalter (Original Aldi Rot-Blau) */
-    .btn-offer-toggle {
-      border: 1.5px solid #00539f;
-      background: linear-gradient(135deg, #fff5f5 0%, #e6f7fc 100%);
-      color: #00539f;
-      border-radius: 11px;
-      padding: 10px 11px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s ease;
-    }
-
-    .btn-offer-toggle.active {
-      background: linear-gradient(135deg, #e2001a 0%, #00539f 72%, #00b4dc 100%);
-      border-color: #e2001a;
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(226, 0, 26, 0.3);
-    }
-
-    /* Rot-Blau Markierung für Nahrungsmittel-Angebote */
-    .cat-section.offer-section {
-      border: 1.5px solid #00b4dc;
-    }
-
-    .cat-section.offer-section .cat-header {
-      background: linear-gradient(90deg, #fde8ea 0%, #e6f7fc 100%);
-      color: #00539f;
-      border-left: 5px solid #e2001a;
-    }
-
-    .item-row.is-offer {
-      background: linear-gradient(90deg, #fff5f5 0%, #effaff 100%);
-      border-left: 5px solid #e2001a;
-      padding-left: 10px;
-    }
-
-    .item-row.is-offer.checked {
-      background: #f8fafc;
-      border-left-color: #00b4dc;
-    }
-
-    .offer-badge {
-      display: inline-block;
-      background: linear-gradient(135deg, #e2001a 0%, #00539f 75%, #00b4dc 100%);
-      color: #ffffff;
-      font-size: 0.68rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-left: 7px;
-      vertical-align: middle;
-      text-transform: uppercase;
-    }
-
-    .item-row.checked .offer-badge {
-      opacity: 0.45;
-    }
-
-    /* Quick Chips */
-    .quick-wrap {
-      margin-top: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .quick-chip {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .quick-chip:hover, .quick-chip:active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Progress Bar */
-    .progress-bar-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 4px 2px 12px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .progress-track {
-      flex: 1;
-      height: 8px;
-      background: #dce3ec;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--success);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    /* Budget / Summen-Leiste */
-    .budget-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .budget-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 9px 12px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .budget-box.in-cart {
-      border-color: #bbf7d0;
-      background: var(--success-soft);
-    }
-
-    .budget-label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .budget-value {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .budget-box.in-cart .budget-value {
-      color: var(--success);
-    }
-
-    /* Preis-Button an jeder Zeile */
-    .price-pill {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      border-radius: 9px;
-      padding: 5px 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-
-    .price-pill.empty {
-      color: var(--muted);
-      font-weight: 600;
-      border-style: dashed;
-      background: transparent;
-    }
-
-    .price-pill.credit {
-      background: var(--success-soft);
-      border-color: #86efac;
-      color: var(--success);
-    }
-
-    .price-pill:hover, .price-pill:active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-
-    .item-row.checked .price-pill {
-      opacity: 0.75;
-    }
-
-    .price-modal-input {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      text-align: center;
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      outline: none;
-      margin-bottom: 12px;
-    }
-
-    .price-modal-input:focus {
-      border-color: var(--accent);
-    }
-
-    .price-modal-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .price-modal-actions button {
-      flex: 1;
-    }
-
-    /* Umschalter Stückpreis vs. Gesamtpreis (nur sichtbar bei Menge > 1) */
-    .price-mode-bar {
-      display: none;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .price-mode-bar.visible {
-      display: flex;
-    }
-
-    .mode-pill {
-      flex: 1;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 7px 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-
-    .mode-pill.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-
-    /* Kategorie-Filterleiste */
-    .view-toggle-bar {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .view-toggle-btn {
-      flex: 1;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--muted);
       border-radius: 10px;
       padding: 7px 10px;
       font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .view-toggle-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-dark);
+    .btn-top:hover {
+      background: rgba(255, 255, 255, 0.26);
     }
 
-    /* Category Section */
-    .cat-section {
+    /* Mode Switcher */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      transition: all 0.18s ease;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--felt-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    main {
+      padding: 12px 12px 32px;
+      flex: 1;
+    }
+
+    /* Turn / Player Bar */
+    .turn-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .turn-who {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--felt-dark);
+    }
+
+    .turn-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .rolls-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .roll-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #d1d5db;
+    }
+
+    .roll-dot.used {
+      background: var(--gold);
+    }
+
+    /* Dice Tray */
+    .dice-tray {
+      background: radial-gradient(circle at top, #245741, #153527);
+      border-radius: 18px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.28), var(--shadow);
+      border: 2px solid #2d6a4f;
+    }
+
+    .dice-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 6px 0;
+    }
+
+    .die-scene {
+      width: 56px;
+      height: 56px;
+      perspective: 520px;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .die-scene.held {
+      transform: translateY(-6px);
+    }
+
+    .die-scene.empty {
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+      cursor: default;
+    }
+
+    .die-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.78s cubic-bezier(0.18, 0.88, 0.28, 1);
+    }
+
+    .die-face {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #ffffff, #f2efe4);
+      border-radius: 11px;
+      border: 1.5px solid #d6d0c0;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.08);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      gap: 2px;
+      backface-visibility: hidden;
+    }
+
+    .die-scene.held .die-face {
+      background: linear-gradient(145deg, #fffbeb, #fde68a);
+      border-color: var(--gold);
+    }
+
+    .die-face.f1 { transform: rotateY(0deg) translateZ(28px); }
+    .die-face.f2 { transform: rotateX(90deg) translateZ(28px); }
+    .die-face.f3 { transform: rotateY(90deg) translateZ(28px); }
+    .die-face.f4 { transform: rotateY(-90deg) translateZ(28px); }
+    .die-face.f5 { transform: rotateX(-90deg) translateZ(28px); }
+    .die-face.f6 { transform: rotateX(180deg) translateZ(28px); }
+
+    .pip {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pip-dot {
+      width: 74%;
+      height: 74%;
+      border-radius: 50%;
+      background: #1c2420;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .die-scene.held .pip-dot {
+      background: #92400e;
+    }
+
+    .held-tag {
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gold);
+      color: #1c1917;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .dice-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-roll {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(180deg, #f3c669, #d49b35);
+      color: #1c1917;
+      box-shadow: 0 3px 0 #9f6f1b;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-roll:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #9f6f1b;
+    }
+
+    .btn-roll:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .dice-hint {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+
+    /* Scorecard Table */
+    .card {
       background: var(--card);
       border-radius: var(--radius);
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
       border: 1px solid var(--border);
+      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
-    .cat-section.empty-cat {
-      margin-bottom: 7px;
-      box-shadow: none;
-      border-style: dashed;
-      opacity: 0.85;
+    .table-wrap {
+      overflow-x: auto;
     }
 
-    .cat-header {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      padding: 9px 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .cat-section.empty-cat .cat-header {
-      background: #f8fafc;
-      color: var(--muted);
-      border-bottom: none;
-      padding: 8px 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .cat-section.empty-cat .cat-header:active {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-
-    .cat-header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .cat-quick-add {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--accent);
-      border-radius: 8px;
-      width: 26px;
-      height: 26px;
-      font-size: 1rem;
-      font-weight: 800;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .cat-quick-add:hover, .cat-quick-add:active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .cat-step {
-      font-size: 0.78rem;
-      font-weight: 600;
-      opacity: 0.78;
-    }
-
-    /* Item Row */
-    .item-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 14px;
-      border-bottom: 1px solid #f1f5f9;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.12s ease;
-    }
-
-    .item-row:last-child {
-      border-bottom: none;
-    }
-
-    .item-row:active {
-      background: #f1f5f9;
-    }
-
-    .checkbox-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2.5px solid #cbd5e1;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-      color: #ffffff;
-      transition: all 0.15s ease;
-    }
-
-    .item-row.checked .checkbox-circle {
-      background: var(--success);
-      border-color: var(--success);
-    }
-
-    .item-text {
-      flex: 1;
-      font-size: 1.12rem;
-      font-weight: 500;
-      line-height: 1.3;
-    }
-
-    .item-qty {
-      display: inline-block;
-      background: #eef2f6;
-      color: var(--accent-dark);
-      font-weight: 700;
-      font-size: 0.88rem;
-      padding: 2px 8px;
-      border-radius: 8px;
-      margin-right: 7px;
-    }
-
-    .item-row.checked .item-text {
-      text-decoration: line-through;
-      color: #94a3b8;
-    }
-
-    .item-row.checked .item-qty {
-      background: #f1f5f9;
-      color: #94a3b8;
-    }
-
-    .btn-del {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 1.25rem;
-      padding: 4px 8px;
-      cursor: pointer;
-      border-radius: 8px;
-    }
-
-    .btn-del:hover {
-      color: var(--danger);
-      background: #fee2e2;
-    }
-
-    /* Checked Section */
-    .done-section {
-      margin-top: 18px;
-    }
-
-    .done-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      padding: 0 4px;
-    }
-
-    .done-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .btn-clear-done {
-      background: #fee2e2;
-      color: var(--danger);
-      border: none;
-      border-radius: 9px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Empty State */
-    .empty-box {
-      text-align: center;
-      padding: 36px 20px;
-      color: var(--muted);
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px dashed #cbd5e1;
-    }
-
-    .empty-box .emoji {
-      font-size: 2.3rem;
-      margin-bottom: 8px;
-    }
-
-    /* Bottom Bar */
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
+    table {
       width: 100%;
-      max-width: 480px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      gap: 10px;
-      z-index: 20;
+      border-collapse: collapse;
+      font-size: 0.9rem;
     }
 
-    .btn-bottom {
-      flex: 1;
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 11px 10px;
-      font-size: 0.92rem;
+    th, td {
+      border-bottom: 1px solid #edf0ee;
+      padding: 8px 8px;
+      text-align: center;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      padding-left: 12px;
+      font-weight: 600;
+      min-width: 142px;
+    }
+
+    thead th {
+      background: #f6f8f7;
+      color: var(--felt-dark);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 6px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    th.active-col {
+      background: #dcfce7;
+      color: #14532d;
+    }
+
+    .cat-sub {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    tr.section-row td {
+      background: #f1f5f2;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--felt-dark);
+    }
+
+    tr.total-row td {
+      background: var(--felt);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      border-bottom: none;
+    }
+
+    td.score-cell {
+      min-width: 58px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .cell-btn {
+      width: 100%;
+      min-height: 32px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8faf9;
+      color: #475569;
+      border-radius: 8px;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      padding: 4px 6px;
+      transition: all 0.14s ease;
     }
 
-    .btn-bottom.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
+    .cell-btn.preview-good {
+      background: #ecfdf3;
+      border: 1.5px solid #22c55e;
+      color: #15803d;
     }
 
-    /* Modal for Route Sorting */
-    .modal-backdrop {
+    .cell-btn.preview-zero {
+      background: #fef2f2;
+      border: 1.5px dashed #fca5a5;
+      color: #b91c1c;
+    }
+
+    .cell-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .locked-val {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .locked-val.zero {
+      color: #9ca3af;
+      text-decoration: line-through;
+    }
+
+    /* Setup & Picker Modals */
+    .modal-bg {
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 50;
+      z-index: 60;
       padding: 16px;
     }
 
-    .modal-backdrop.open {
+    .modal-bg.open {
       display: flex;
     }
 
     .modal {
       background: #ffffff;
       width: 100%;
-      max-width: 440px;
-      max-height: 84vh;
+      max-width: 420px;
       border-radius: 18px;
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     }
 
     .modal-head {
-      padding: 15px 16px;
-      background: var(--accent);
+      background: var(--felt);
       color: #ffffff;
+      padding: 14px 16px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
     }
 
     .modal-head h2 {
@@ -872,481 +513,295 @@
     }
 
     .modal-body {
-      padding: 12px 14px;
+      padding: 14px 16px;
+      max-height: 75vh;
       overflow-y: auto;
     }
 
-    .modal-hint {
-      font-size: 0.88rem;
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
       color: var(--muted);
-      margin: 0 0 12px;
-      line-height: 1.4;
+      margin-bottom: 6px;
     }
 
-    .route-item {
+    .player-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .player-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+    }
+
+    .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      background: var(--felt-soft);
       padding: 10px 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      margin-bottom: 7px;
-      font-weight: 600;
-      font-size: 0.95rem;
+      border-radius: 12px;
+      margin: 12px 0;
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
-    .route-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.8rem;
-      margin-right: 6px;
+    .toggle-row input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--felt);
     }
 
-    .route-arrows {
-      display: flex;
-      gap: 5px;
-    }
-
-    .arrow-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #ffffff;
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--felt);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
       font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .arrow-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
+    .btn-small {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .modal-foot {
-      padding: 12px 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: flex-end;
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 76px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1e293b;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 60;
-      white-space: nowrap;
+    .picker-btn {
+      padding: 13px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #f8faf9;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .picker-btn:hover {
+      background: var(--felt-soft);
+      border-color: var(--felt);
+    }
+
+    .picker-btn.zero {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .winner-banner {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      color: #78350f;
+    }
+
+    .winner-banner h3 {
+      margin: 0 0 4px;
+      font-size: 1.15rem;
     }
   </style>
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app">
     <header>
       <div class="header-top">
-        <div class="app-title">🛒 Unser Einkaufszettel</div>
-        <div class="header-actions">
-          <button type="button" class="sync-pill" id="syncStatus" title="Antippen zum sofortigen Live-Abgleich">
+        <div class="title">🎲 Unser Kniffel <span class="fair-pill">🔒 Schummel-frei</span></div>
+        <div class="header-btns">
+          <button type="button" class="sync-pill" id="syncStatus" title="Antippen zum Live-Abgleich">
             <span class="sync-dot"></span>
             <span id="syncText">Verbinde…</span>
           </button>
-          <button class="icon-btn" id="btnRoute" title="Laufreihenfolge anpassen">↕️ Route</button>
+          <button class="btn-top" id="btnPlayers">👥 Spieler</button>
+          <button class="btn-top" id="btnNew">↻ Neu</button>
         </div>
       </div>
-      <div class="store-tabs">
-        <button class="store-tab active" data-store="aldi" id="tabAldi">
-          Aldi Nord <span class="badge" id="badgeAldi">0</span>
-        </button>
-        <button class="store-tab" data-store="kaufland" id="tabKaufland">
-          Kaufland <span class="badge" id="badgeKaufland">0</span>
-        </button>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabGame">🎲 Mit App-Würfeln</button>
+        <button class="mode-tab" id="tabPad">📝 Nur Block (echte Würfel)</button>
       </div>
     </header>
 
     <main>
-      <!-- Artikel hinzufügen -->
-      <section class="add-card">
-        <div class="add-row">
-          <input type="text" id="inputQty" class="input-qty" placeholder="Menge" aria-label="Menge" />
-          <input type="text" id="inputName" class="input-name" placeholder="Was brauchen wir?" aria-label="Artikel" />
-          <input type="text" id="inputPrice" class="input-price" inputmode="decimal" placeholder="€" aria-label="Preis in Euro" />
+      <div id="winnerBanner" class="winner-banner" style="display:none;"></div>
+
+      <!-- Spielzug-Anzeige -->
+      <div class="turn-bar" id="turnBar">
+        <div>
+          <div class="turn-who" id="turnWho">Volker ist dran</div>
+          <div class="turn-sub" id="turnSub">Würfle bis zu 3× und wähle dann ein freies Feld.</div>
         </div>
-        <div class="price-mode-bar" id="addPriceModeBar">
-          <button type="button" class="mode-pill active" id="addModeTotal">Gesamt</button>
-          <button type="button" class="mode-pill" id="addModeUnit">Je Stück</button>
+        <div class="rolls-dots" id="rollsDots">
+          <span class="roll-dot"></span>
+          <span class="roll-dot"></span>
+          <span class="roll-dot"></span>
         </div>
-        <div class="add-subrow">
-          <select id="selectCat" class="select-cat" aria-label="Abteilung"></select>
-          <button type="button" class="btn-offer-toggle" id="btnOfferToggle" title="Als Nahrungsmittel-Angebot (Rot-Blau) markieren">🔥 Angebot</button>
-          <button class="btn-add" id="btnAdd">+ Hinzufügen</button>
+      </div>
+
+      <!-- Digitaler Würfelbecher (nur im Spiel-Modus sichtbar) -->
+      <section class="dice-tray" id="diceTray">
+        <div class="dice-row" id="diceRow"></div>
+        <div class="dice-controls">
+          <button class="btn-roll" id="btnRoll">🎲 Würfeln (1 / 3)</button>
         </div>
+        <div class="dice-hint" id="diceHint">Tippe auf Würfel, um sie für den nächsten Wurf zu behalten.</div>
       </section>
 
-      <!-- Fortschritt -->
-      <div class="progress-bar-box" id="progressBox" style="display:none;">
-        <span id="progressText">0 von 0 im Wagen</span>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+      <!-- Kniffel-Block -->
+      <section class="card">
+        <div class="table-wrap">
+          <table id="scoreTable"></table>
         </div>
-      </div>
-
-      <!-- Summen-Leiste -->
-      <div class="budget-bar" id="budgetBar" style="display:none;">
-        <div class="budget-box in-cart">
-          <span class="budget-label">🛒 Im Wagen</span>
-          <span class="budget-value" id="sumCart">0,00 €</span>
-        </div>
-        <div class="budget-box">
-          <span class="budget-label">📋 Zettel gesamt</span>
-          <span class="budget-value" id="sumTotal">0,00 €</span>
-        </div>
-      </div>
-
-      <!-- Ansicht umschalten: Alle Kategorien vs. Nur mit Artikeln -->
-      <div class="view-toggle-bar">
-        <button type="button" class="view-toggle-btn active" id="btnShowAllCats">📋 Alle Kategorien</button>
-        <button type="button" class="view-toggle-btn" id="btnShowFilledCats">🛒 Nur mit Artikeln</button>
-      </div>
-
-      <!-- Einkaufsliste nach Laufroute -->
-      <div id="listContainer"></div>
-
-      <!-- Abgehakte Artikel -->
-      <section class="done-section" id="doneSection" style="display:none;">
-        <div class="done-header">
-          <span class="done-title" id="doneTitle">✅ Im Wagen</span>
-          <button class="btn-clear-done" id="btnClearDone">Erledigte leeren</button>
-        </div>
-        <div class="cat-section" id="doneContainer"></div>
       </section>
     </main>
-
-    <div class="bottom-bar">
-      <button class="btn-bottom" id="btnRouteBottom">↕️ Laufroute ändern</button>
-      <button class="btn-bottom primary" id="btnShare">📤 Liste senden</button>
-    </div>
   </div>
 
-  <!-- Modal: Laufroute sortieren -->
-  <div class="modal-backdrop" id="routeModal">
+  <!-- Spieler-Einstellungen -->
+  <div class="modal-bg" id="playersModal">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="routeModalTitle">Laufroute – Aldi Nord</h2>
-        <button class="icon-btn" id="btnCloseRoute">Fertig</button>
+        <h2>👥 Spieler festlegen</h2>
+        <button class="btn-top" id="btnClosePlayers">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-hint">
-          Schiebe die Abteilungen mit den Pfeilen genau in die Reihenfolge, wie du vom <strong>Eingang bis zur Kasse</strong> durch den Laden gehst.
-        </p>
-        <div id="routeList"></div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn-add" id="btnCloseRouteFoot">Speichern &amp; Schließen</button>
+        <label class="field-label">Namen der Mitspieler (1 bis 4):</label>
+        <div id="playerInputs"></div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="btn-small" id="btnAddPlayer">+ Spieler dazu</button>
+          <button class="btn-small" id="btnRemovePlayer">– Letzten weg</button>
+        </div>
+
+        <label class="toggle-row" id="astridToggleRow">
+          <span>✨ Astrid spielt mit (fair, echte Zufallswürfel)</span>
+          <input type="checkbox" id="chkAstrid" />
+        </label>
+
+        <button class="btn-primary" id="btnSavePlayers">Speichern &amp; neues Spiel starten</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Preis bearbeiten -->
-  <div class="modal-backdrop" id="priceModal">
-    <div class="modal" style="max-width: 340px;">
+  <!-- Schummel-freier Punkt-Wähler für "Nur Block (echte Würfel)" -->
+  <div class="modal-bg" id="pickerModal">
+    <div class="modal">
       <div class="modal-head">
-        <h2 id="priceModalTitle">Preis eintragen</h2>
-        <button class="icon-btn" id="btnClosePrice">×</button>
+        <h2 id="pickerTitle">Punkte eintragen</h2>
+        <button class="btn-top" id="btnClosePicker">✕</button>
       </div>
       <div class="modal-body">
-        <p class="modal-hint" id="priceModalHint">Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.</p>
-        <input type="text" id="priceModalInput" class="price-modal-input" inputmode="decimal" placeholder="z. B. 1,49" />
-        <div class="price-mode-bar" id="modalPriceModeBar" style="margin-top:0; margin-bottom:12px;">
-          <button type="button" class="mode-pill active" id="modalModeTotal">Gesamt</button>
-          <button type="button" class="mode-pill" id="modalModeUnit">Je Stück</button>
-        </div>
-        <select id="modalCatSelect" class="select-cat" style="width:100%; margin-bottom:12px;" aria-label="Kategorie ändern"></select>
-        <button type="button" class="btn-offer-toggle" id="modalOfferToggle" style="width:100%; margin-bottom:12px;">🔥 Als Angebot markieren (Rot-Blau)</button>
-        <div class="price-modal-actions">
-          <button class="btn-bottom" id="btnClearPrice">Löschen</button>
-          <button class="btn-add" id="btnSavePrice">Speichern</button>
-        </div>
+        <div id="pickerDesc" style="font-size:0.9rem; color:var(--muted);"></div>
+        <div class="picker-grid" id="pickerGrid"></div>
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast">Kopiert!</div>
 
   <script>
-    // Standard-Abteilungen (Volkers echte Aldi-Nord-Laufroute & Kaufland-Entwurf)
-    const DEFAULT_ROUTES = {
-      aldi: [
-        { id: "pfand", name: "♻️ Pfand" },
-        { id: "obst", name: "🍎 Obst, Gemüse & Frische Insel" },
-        { id: "gewuerze_eier", name: "🥚 Gewürze & Eier" },
-        { id: "backwaren", name: "🥖 Backshop & Brot / Gebäck" },
-        { id: "kaffee_suesses", name: "☕ Tee, Kaffee & Süßwaren" },
-        { id: "frische_kuehlung", name: "🥗 Frische-Kühlung" },
-        { id: "fleisch", name: "🥩 Fleisch" },
-        { id: "grundnahrung", name: "🍝 Grundnahrung" },
-        { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote (Körbe)" },
-        { id: "wurst", name: "🥓 Wurst" },
-        { id: "zucker_mehl_milch", name: "🥛 Zucker, Mehl, Milch, Margarine & Weine" },
-        { id: "molkerei", name: "🧀 Molkereiprodukte" },
-        { id: "tiefkuehl", name: "❄️ Tiefkühlware / Eis" },
-        { id: "getraenke", name: "🥤 Getränke" },
-        { id: "hygiene_tier", name: "🐾 Hygieneartikel & Tiernahrung" },
-        { id: "drogerie_snacks", name: "🧻 Drogerie, Snacks & Alkohol" },
-        { id: "aktionen", name: "🏷️ Aktionswaren" },
-        { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
-      ],
-      kaufland: [
-        { id: "kl_pfand", name: "♻️ Pfand / Leergut" },
-        { id: "kl_oel_essig", name: "🫒 Öl & Essig" },
-        { id: "kl_obst_gemuese", name: "🍎 Obst & Gemüse" },
-        { id: "kl_sossen_dosen", name: "🥫 Soßen, Dosen & Gläser (Gemüse & Obst)" },
-        { id: "kl_reis_nudeln", name: "🍝 Reis, Fertiggerichte & Nudeln" },
-        { id: "kl_zucker_mehl", name: "🌾 Zucker & Mehl" },
-        { id: "kl_kaffee_tee", name: "☕ Kaffee & Tee" },
-        { id: "kl_baeckerei", name: "🥖 Bäckerei & Backwaren" },
-        { id: "kl_tiefkuehl", name: "❄️ Tiefkühlware (Fisch, Geflügel, Pommes, Pizza, Gemüse, Kuchen)" },
-        { id: "kl_gewuerze", name: "🧂 Gewürze" },
-        { id: "kl_suessigkeiten", name: "🍫 Süßigkeiten & Knabberkram" },
-        { id: "kl_molkerei", name: "🧀 Molkerei, Käse, Milch, Butter & Eier" },
-        { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote" },
-        { id: "kl_wursttheke", name: "🥩 Wurst-Käse-Frischtheke" },
-        { id: "kl_kuehlwaren", name: "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)" },
-        { id: "kl_nonfood", name: "🛍️ Non-Food" },
-        { id: "kl_drogerie", name: "🧻 Drogerie & Haushalt" },
-        { id: "kl_getraenke_weine", name: "🥤 Getränke & Weine" },
-        { id: "kl_eis", name: "🍨 Eis" },
-        { id: "sonstiges", name: "📦 Kasse & Sonstiges" }
-      ]
+    const CATEGORIES = [
+      { id: "ones",   name: "1er (Einser)",     sub: "Alle 1er zählen",           section: "upper" },
+      { id: "twos",   name: "2er (Zweier)",     sub: "Alle 2er zählen",           section: "upper" },
+      { id: "threes", name: "3er (Dreier)",     sub: "Alle 3er zählen",           section: "upper" },
+      { id: "fours",  name: "4er (Vierer)",     sub: "Alle 4er zählen",           section: "upper" },
+      { id: "fives",  name: "5er (Fünfer)",     sub: "Alle 5er zählen",           section: "upper" },
+      { id: "sixes",  name: "6er (Sechser)",    sub: "Alle 6er zählen",           section: "upper" },
+      { id: "threeK", name: "Dreierpasch",      sub: "Alle Augen (min. 3 gl.)",   section: "lower" },
+      { id: "fourK",  name: "Viererpasch",      sub: "Alle Augen (min. 4 gl.)",   section: "lower" },
+      { id: "fullH",  name: "Full House",       sub: "25 Punkte (3 + 2 gl.)",     section: "lower" },
+      { id: "smStr",  name: "Kleine Straße",    sub: "30 Punkte (4 in Folge)",    section: "lower" },
+      { id: "lgStr",  name: "Große Straße",     sub: "40 Punkte (5 in Folge)",    section: "lower" },
+      { id: "kniffel",name: "Kniffel",          sub: "50 Punkte (5 gleiche)",     section: "lower" },
+      { id: "chance", name: "Chance",           sub: "Alle Augen zusammen",       section: "lower" }
+    ];
+
+    const PIP_POSITIONS = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
     };
 
-    // Automatische Kategorie-Erkennung nach Stichwörtern (pro Laden passend)
-    const KEYWORDS = {
-      // Aldi Nord Kategorien
-      pfand: ["pfand", "leergut", "pfandflasche"],
-      obst: ["apfel", "äpfel", "banane", "tomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter", "petersilie", "ingwer", "frische insel"],
-      gewuerze_eier: ["eier", "ei ", "gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi"],
-      backwaren: ["brot", "brötchen", "toast", "croissant", "baguette", "kuchen", "brezel", "hörnchen", "gebäck", "backshop"],
-      kaffee_suesses: ["kaffee", "tee", "schokolade", "kekse", "gummibärchen", "pralinen", "spekulatius", "waffel", "riegel", "bonbon", "kakao", "marmelade", "honig", "nutella", "filter", "super-knicks", "super knicks", "knicks"],
-      frische_kuehlung: ["frisch", "fertigsalat", "smoothie", "wrap", "sandwich", "antipasti", "hummus", "fisch", "lachs", "wiener", "würstchen", "rostbratwurst", "bratwurst", "leberkäs", "leberkaes"],
-      fleisch: ["fleisch", "hack", "hähnchen", "pute", "schnitzel", "steak", "gulasch", "kotelett", "geschnetzeltes", "rind", "schwein", "raclette", "fondue"],
-      grundnahrung: ["nudel", "spaghetti", "reis", "öl", "essig", "soße", "tomatenmark", "dose", "suppe", "senf", "ketchup", "mayo", "linsen", "bohnen", "erbsen", "pesto", "müsli", "haferflocken", "cornflakes", "ravioli", "grieß"],
-      wurst: ["wurst", "schinken", "salami", "aufschnitt", "mortadella", "leberwurst", "fleischwurst", "bockwurst", "mettwurst", "speck", "bacon", "lyoner", "teewurst", "bierwurst", "corned beef"],
-      zucker_mehl_milch: ["zucker", "mehl", "milch", "h-milch", "hafermilch", "margarine", "wein", "rotwein", "weißwein", "sekt", "prosecco", "backpulver", "vanillezucker"],
-      molkerei: ["butter", "käse", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "hefe", "gouda", "camembert", "kefir", "buttermilch", "streichfett"],
-      tiefkuehl: ["pizza", "pommes", "eis", "tiefkühl", "tk", "spinat", "fischstäbchen", "flammkuchen", "gemüsemix", "tk-", "schlemmerfilet", "chicken nuggets", "nuggets", "kartoffeltaschen"],
-      getraenke: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite", "crazy wolf", "energy"],
-      hygiene_tier: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "taschentücher", "hygiene", "binden", "tampon", "feuchttücher", "katzenfutter", "hundefutter", "tiernahrung", "katzenstreu", "leckerli"],
-      drogerie_snacks: ["waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "bodylotion", "alufolie", "backpapier", "chips", "nüsse", "erdnüsse", "salzstangen", "flips", "popcorn", "schnaps", "wodka", "rum", "gin", "likör", "alkohol"],
-      aktionen: ["aktion", "angebot", "non-food"],
-      // Kaufland-spezifische Kategorien (Lünen – echte neue Laufroute)
-      kl_pfand: ["pfand", "leergut", "pfandflasche"],
-      kl_oel_essig: ["öl", "rapsöl", "olivenöl", "sonnenblumenöl", "essig", "balsamico"],
-      kl_obst_gemuese: ["apfel", "äpfel", "banane", "tomate", "rispentomate", "gurke", "salat", "kartoffel", "zwiebel", "möhre", "karotte", "paprika", "orange", "mandarine", "clementine", "traube", "zitrone", "knoblauch", "ingwer", "petersilie", "pilz", "champignon", "birne", "beere", "gemüse", "obst", "kräuter"],
-      kl_sossen_dosen: ["soße", "sauce", "tomatensoße", "senf", "dijon", "ketchup", "mayo", "pesto", "tomatenmark", "dose", "glas", "brechbohnen", "bohnen", "erbsen", "mais", "gurkenglas", "apfelmus", "pfirsich", "kirschen", "konserve", "suppe"],
-      kl_reis_nudeln: ["reis", "nudel", "spaghetti", "penne", "fusilli", "ravioli", "fertiggericht", "lasagne", "grieß", "hartweizengrieß", "linsen", "müsli", "haferflocken"],
-      kl_zucker_mehl: ["zucker", "mehl", "backpulver", "vanillezucker", "puderzucker", "stärke", "hefe"],
-      kl_kaffee_tee: ["kaffee", "tee", "espresso", "kakao", "kaffeefilter", "filter", "kapsel", "pads"],
-      kl_baeckerei: ["brot", "brötchen", "toast", "croissant", "brezel", "hörnchen", "gebäck", "bäcker", "kuchen", "muffin"],
-      kl_tiefkuehl: ["schlemmerfilet", "fischstäbchen", "tk", "tiefkühl", "pommes", "baguette", "pizza", "flammkuchen", "spinat", "tk-gemüse", "aufback", "tk-kuchen", "iglo", "frosta", "chicken nuggets", "nuggets", "kartoffeltaschen"],
-      kl_gewuerze: ["gewürz", "pfeffer", "salz", "paprikapulver", "curry", "oregano", "zimt", "brühe", "maggi", "muskat", "knoblauchpulver"],
-      kl_suessigkeiten: ["schokolade", "chips", "kekse", "gummibärchen", "nüsse", "erdnüsse", "salzstangen", "riegel", "pralinen", "spekulatius", "waffel", "bonbon", "popcorn", "flips", "super-knicks", "super knicks", "knicks"],
-      kl_molkerei: ["milch", "h-milch", "butter", "mischstreichfett", "margarine", "käse", "gouda", "camembert", "joghurt", "quark", "sahne", "frischkäse", "mozzarella", "schmand", "pudding", "eier", "ei "],
-      kl_wursttheke: ["frischetheke", "frischtheke", "wursttheke", "käsetheke", "aufschnitt theke"],
-      kl_kuehlwaren: ["aufschnitt", "hack", "hackfleisch", "hähnchen", "geflügel", "pute", "rind", "schwein", "raclette", "fondue", "kotelett", "nacken", "schnitzel", "steak", "gulasch", "bratwurst", "wurst", "fleischwurst", "rotwurst", "teewurst", "leberwurst", "lyoner", "schinken", "kochschinken", "salami", "bierwurst", "corned beef", "frühstücksfleisch", "speck", "bacon"],
-      kl_nonfood: ["nonfood", "non-food", "batterie", "glühbirne", "pfanne", "topf", "schreibwaren", "kerze"],
-      kl_drogerie: ["toilettenpapier", "klopapier", "küchenrolle", "zewa", "waschmittel", "spüli", "spülmittel", "seife", "shampoo", "duschgel", "zahnpasta", "taschentücher", "müllbeutel", "putzmittel", "weichspüler", "deo", "creme", "bodylotion", "alufolie", "backpapier"],
-      kl_getraenke_weine: ["wasser", "sprudel", "cola", "saft", "bier", "limo", "schorle", "kiste", "eistee", "fanta", "sprite", "crazy wolf", "energy", "wein", "vino", "rotwein", "weißwein", "sekt", "prosecco"],
-      kl_eis: ["eis", "eiscreme", "magnum", "stieleis", "waffeleis", "sorbet"]
-    };
-
-    // Echte Kaufland-Stammpreise vom Kassenbon (19.12.2026) als Start-Gedächtnis
-    const DEFAULT_KAUFLAND_PRICES = {
-      "rapsöl": 1.69,
-      "knoblauch": 1.29,
-      "erdnüsse": 2.29,
-      "möhren": 1.49,
-      "petersilie": 0.89,
-      "hartweizengrieß": 0.69,
-      "eier": 2.49,
-      "mischstreichfett": 0.99,
-      "butter": 0.99,
-      "joghurt": 2.19,
-      "h-milch": 0.95,
-      "milch": 0.95,
-      "camembert": 0.99,
-      "gouda": 2.69,
-      "schlemmerfilet": 2.99,
-      "brechbohnen": 2.39,
-      "senf": 2.79,
-      "spaghetti": 1.69,
-      "ravioli": 2.99,
-      "hackfleisch": 6.66,
-      "frühstücksfleisch": 2.00,
-      "kammkotelett": 3.29,
-      "bierwurst": 0.99,
-      "salami": 1.59,
-      "schwarzwälder schinken": 2.49,
-      "kochschinken": 1.49,
-      "lyoner": 0.89,
-      "leberwurst": 0.99,
-      "teewurst": 0.99,
-      "fleischwurst": 3.49,
-      "fleischrotwurst": 0.99,
-      "corned beef": 2.99,
-      "bodylotion": 1.19,
-      "cola": 2.94,
-      "eistee": 4.74,
-      "crazy wolf": 0.39,
-      "weißwein": 1.99
-    };
-
-    // Beispiel-Einträge beim allerersten Start zum Ausprobieren
-    const DEMO_ITEMS = {
-      aldi: [
-        { id: 1, name: "Äpfel", qty: "1 Netz", cat: "obst", done: false },
-        { id: 2, name: "Eier", qty: "1x", cat: "gewuerze_eier", done: false },
-        { id: 3, name: "Brot", qty: "1x", cat: "backwaren", done: false },
-        { id: 4, name: "Milch", qty: "2x", cat: "zucker_mehl_milch", done: false },
-        { id: 5, name: "Toilettenpapier", qty: "1x", cat: "hygiene_tier", done: false }
-      ],
-      kaufland: [
-        { id: 101, name: "Kaffee", qty: "1x", cat: "kl_kaffee_tee", done: false },
-        { id: 102, name: "Gurke", qty: "1x", cat: "kl_obst_gemuese", done: false },
-        { id: 103, name: "Nudeln", qty: "2x", cat: "kl_reis_nudeln", done: false }
-      ]
-    };
-
-    // Haushalts-Raum erkennen (Standard: volker_ise; z. B. ?liste=tochter für eigenen getrennten Bereich)
-    const ROOM_PREF_KEY = "einkaufszettel_active_room";
-    function resolveActiveRoom() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const fromUrl = (params.get("liste") || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        if (fromUrl) {
-          localStorage.setItem(ROOM_PREF_KEY, fromUrl);
-          return fromUrl;
-        }
-        const saved = (localStorage.getItem(ROOM_PREF_KEY) || "").toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        if (saved) return saved;
-      } catch (e) {}
-      return "volker_ise";
-    }
-
-    const ACTIVE_ROOM = resolveActiveRoom();
-    const STORAGE_KEY = ACTIVE_ROOM === "volker_ise"
-      ? "volker_ise_einkaufszettel_v2"
-      : "einkaufszettel_v2_" + ACTIVE_ROOM;
-    const FIREBASE_DB_URL = `https://einkaufzettel-470c6-default-rtdb.europe-west1.firebasedatabase.app/familienliste_${ACTIVE_ROOM}.json`;
-    const CLIENT_ID = "dev_" + Math.random().toString(36).slice(2, 10);
+    const STORAGE_KEY = "volker_kniffel_v1";
+    const FIREBASE_DB_URL = "https://einkaufzettel-470c6-default-rtdb.europe-west1.firebasedatabase.app/kniffel_tisch.json";
+    const CLIENT_ID = "knf_" + Math.random().toString(36).slice(2, 10);
 
     let state = loadState();
-    let currentStore = state.lastStore || "aldi";
-    let showAllCategories = localStorage.getItem("einkaufszettel_show_all_cats") !== "false";
-    let manualCatSelected = false;
-    let manualPriceEdited = false;
-    let isOfferMode = false;
-    let modalIsOffer = false;
-    let addPriceMode = "total"; // "total" = eingegebener Preis ist Gesamtpreis, "unit" = Stückpreis
-    let modalPriceMode = "total";
-    let editingPriceItemId = null;
-    let quickPfandCatId = null;
+    let aiBusy = false;
     let pendingUpload = false;
     let isUploading = false;
     let lastCloudSig = "";
     let syncEventSource = null;
     let syncTimer = null;
     let pollTimer = null;
+    let spinTurns = [
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 },
+      { x: 0, y: 0 }
+    ];
 
-    function migrateState(s) {
-      if (!s) return s;
-      let changed = false;
-      if (!s.routes) s.routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES));
-      if (!s.items) s.items = JSON.parse(JSON.stringify(DEMO_ITEMS));
-      if (!s.priceMemory) s.priceMemory = { aldi: {}, kaufland: {} };
-      if (!s.priceMemory.aldi) s.priceMemory.aldi = {};
-      if (!s.priceMemory.kaufland) s.priceMemory.kaufland = {};
-      if (!s.categoryMemory) s.categoryMemory = { aldi: {}, kaufland: {} };
-      if (!s.categoryMemory.aldi) s.categoryMemory.aldi = {};
-      if (!s.categoryMemory.kaufland) s.categoryMemory.kaufland = {};
+    const FACE_ROT = {
+      1: { x: 0, y: 0 },
+      2: { x: -90, y: 0 },
+      3: { x: 0, y: -90 },
+      4: { x: 0, y: 90 },
+      5: { x: 90, y: 0 },
+      6: { x: 180, y: 0 }
+    };
 
-      // Aldi Nord: Angebotskörbe sicherstellen
-      if (Array.isArray(s.routes.aldi) && !s.routes.aldi.some(c => c.id === "angebote_food")) {
-        const idx = s.routes.aldi.findIndex(c => c.id === "grundnahrung");
-        const entry = { id: "angebote_food", name: "🔥 Nahrungsmittel-Angebote (Körbe)" };
-        if (idx >= 0) s.routes.aldi.splice(idx + 1, 0, entry);
-        else s.routes.aldi.push(entry);
-        changed = true;
+    function defaultState() {
+      return {
+        mode: "game", // "game" | "pad"
+        humanNames: ["Volker", "Ise"],
+        includeAstrid: false,
+        players: [],
+        turnIdx: 0,
+        rollsUsed: 0,
+        dice: [0, 0, 0, 0, 0],
+        held: [false, false, false, false, false],
+        rollingAnim: false
+      };
+    }
+
+    function buildPlayers(names, includeAstrid, mode) {
+      const list = names.map((n, i) => ({
+        id: "p_" + i,
+        name: n.trim() || ("Spieler " + (i + 1)),
+        isAI: false,
+        scores: {}
+      }));
+      if (mode === "game" && includeAstrid) {
+        list.push({
+          id: "ai_astrid",
+          name: "Astrid ✨",
+          isAI: true,
+          scores: {}
+        });
       }
-
-      // Kaufland: einmalig vom alten groben Entwurf auf Volkers echte neue Laufroute umstellen
-      if (Array.isArray(s.routes.kaufland) && !s.routes.kaufland.some(c => c.id === "kl_oel_essig")) {
-        s.routes.kaufland = JSON.parse(JSON.stringify(DEFAULT_ROUTES.kaufland));
-        const mapOldToNew = {
-          obst: "kl_obst_gemuese",
-          backwaren: "kl_baeckerei",
-          kuehlregal: "kl_molkerei",
-          fleisch: "kl_kuehlwaren",
-          vorrat: "kl_reis_nudeln",
-          fruehstueck: "kl_kaffee_tee",
-          snacks: "kl_suessigkeiten",
-          tiefkuehl: "kl_tiefkuehl",
-          drogerie: "kl_drogerie",
-          getraenke: "kl_getraenke_weine",
-          angebote_food: "angebote_food",
-          sonstiges: "sonstiges"
-        };
-        if (Array.isArray(s.items.kaufland)) {
-          s.items.kaufland.forEach(it => {
-            if (mapOldToNew[it.cat]) it.cat = mapOldToNew[it.cat];
-          });
-        }
-        changed = true;
-      }
-
-      // Kaufland-Bezeichnungen aktuell halten
-      if (Array.isArray(s.routes.kaufland)) {
-        const kw = s.routes.kaufland.find(c => c.id === "kl_kuehlwaren");
-        if (kw && !kw.name.includes("Aufschnitt")) {
-          kw.name = "🥓 Kühlwaren (Geflügel, Hackfleisch, Rind, Schwein, Wurst & Aufschnitt)";
-          changed = true;
-        }
-        const wt = s.routes.kaufland.find(c => c.id === "kl_wursttheke");
-        if (wt && wt.name !== "🥩 Wurst-Käse-Frischtheke") {
-          wt.name = "🥩 Wurst-Käse-Frischtheke";
-          changed = true;
-        }
-      }
-
-      // Echte Kaufland-Bon-Preise ergänzen (ohne manuell geänderte Preise zu überschreiben)
-      for (const [k, v] of Object.entries(DEFAULT_KAUFLAND_PRICES)) {
-        if (s.priceMemory.kaufland[k] === undefined) {
-          s.priceMemory.kaufland[k] = v;
-        }
-      }
-      s._migratedNow = changed;
-      return s;
+      return list;
     }
 
     function loadState() {
@@ -1354,19 +809,20 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.items && parsed.routes) {
-            if (!parsed.updatedAt) parsed.updatedAt = 0;
-            return migrateState(parsed);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length > 0) {
+            return parsed;
           }
         }
       } catch (e) {}
-      return migrateState({
-        lastStore: "aldi",
-        updatedAt: 0,
-        routes: JSON.parse(JSON.stringify(DEFAULT_ROUTES)),
-        items: JSON.parse(JSON.stringify(DEMO_ITEMS)),
-        priceMemory: { aldi: {}, kaufland: {} }
-      });
+      const s = defaultState();
+      s.players = buildPlayers(s.humanNames, s.includeAstrid, s.mode);
+      return s;
+    }
+
+    function saveLocalOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
     function setSyncBadge(mode, label) {
@@ -1377,13 +833,6 @@
       txt.textContent = label;
     }
 
-    function saveLocalOnly() {
-      state.lastStore = currentStore;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
     function pushToCloud() {
       if (!navigator.onLine) {
         pendingUpload = true;
@@ -1391,15 +840,19 @@
         return;
       }
       isUploading = true;
-      setSyncBadge("syncing", "Speichert…");
+      setSyncBadge("syncing", "Sendet…");
       const payload = {
         rev: state.rev || 1,
         updatedAt: state.updatedAt,
         updatedBy: CLIENT_ID,
-        routes: state.routes,
-        items: state.items,
-        priceMemory: state.priceMemory || { aldi: {}, kaufland: {} },
-        categoryMemory: state.categoryMemory || { aldi: {}, kaufland: {} }
+        mode: state.mode,
+        humanNames: state.humanNames,
+        includeAstrid: state.includeAstrid,
+        players: state.players,
+        turnIdx: state.turnIdx,
+        rollsUsed: state.rollsUsed,
+        dice: state.dice,
+        held: state.held
       };
       fetch(FIREBASE_DB_URL, {
         method: "PUT",
@@ -1421,7 +874,6 @@
     }
 
     function saveState(skipCloud) {
-      state.lastStore = currentStore;
       if (!skipCloud) {
         state.rev = (state.rev || 0) + 1;
         state.updatedAt = Date.now();
@@ -1430,14 +882,13 @@
       saveLocalOnly();
       if (!skipCloud) {
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(pushToCloud, 150);
+        syncTimer = setTimeout(pushToCloud, 120);
       }
     }
 
     function applyCloudData(remote, forceApply) {
       if (!remote || typeof remote !== "object") {
-        // Datenbank ist noch komplett leer → unsere erste Liste hochladen
-        if (state.updatedAt === 0) state.updatedAt = Date.now();
+        if (!state.updatedAt) state.updatedAt = Date.now();
         pushToCloud();
         return;
       }
@@ -1445,42 +896,37 @@
         setSyncBadge("live", "Live");
         return;
       }
-      // Wenn wir gerade aktiv eine eigene Änderung hochladen, diese nicht unterbrechen
-      if (!forceApply && (pendingUpload || isUploading)) {
-        return;
-      }
+      if (!forceApply && (pendingUpload || isUploading)) return;
       const sig = `${remote.updatedBy || ""}|${remote.rev || 0}|${remote.updatedAt || 0}`;
       if (!forceApply && sig === lastCloudSig) {
         setSyncBadge("live", "Live");
         return;
       }
-      if (remote.routes && remote.items) {
-        const merged = migrateState({
-          lastStore: currentStore,
-          rev: Math.max(state.rev || 0, remote.rev || 0),
-          updatedAt: remote.updatedAt || Date.now(),
-          routes: remote.routes,
-          items: {
-            aldi: Array.isArray(remote.items.aldi) ? remote.items.aldi : [],
-            kaufland: Array.isArray(remote.items.kaufland) ? remote.items.kaufland : []
-          },
-          priceMemory: remote.priceMemory || { aldi: {}, kaufland: {} },
-          categoryMemory: remote.categoryMemory || { aldi: {}, kaufland: {} }
-        });
-        state.routes = merged.routes;
-        state.items = merged.items;
-        state.priceMemory = merged.priceMemory;
-        state.categoryMemory = merged.categoryMemory;
-        state.rev = merged.rev;
-        state.updatedAt = merged.updatedAt;
+      if (Array.isArray(remote.players) && remote.players.length > 0) {
+        const oldRolls = state.rollsUsed || 0;
+        const newRolls = remote.rollsUsed || 0;
+        const newHeld = Array.isArray(remote.held) ? remote.held : [false,false,false,false,false];
+        if (newRolls > 0 && newRolls !== oldRolls) {
+          for (let i = 0; i < 5; i++) {
+            if (!newHeld[i] || oldRolls === 0) {
+              spinTurns[i].x += 1;
+              spinTurns[i].y += 1;
+            }
+          }
+        }
+        state.mode = remote.mode || "game";
+        state.humanNames = Array.isArray(remote.humanNames) ? remote.humanNames : state.humanNames;
+        state.includeAstrid = !!remote.includeAstrid;
+        state.players = remote.players.map(p => ({ ...p, scores: p.scores || {} }));
+        state.turnIdx = remote.turnIdx || 0;
+        state.rollsUsed = newRolls;
+        state.dice = Array.isArray(remote.dice) ? remote.dice : [0,0,0,0,0];
+        state.held = newHeld;
+        state.rev = Math.max(state.rev || 0, remote.rev || 0);
+        state.updatedAt = remote.updatedAt || Date.now();
         lastCloudSig = sig;
         saveLocalOnly();
         renderAll();
-        if (merged._migratedNow) {
-          state.rev = (state.rev || 0) + 1;
-          state.updatedAt = Date.now();
-          pushToCloud();
-        }
       }
       setSyncBadge("live", "Live");
     }
@@ -1492,965 +938,632 @@
       }
       if (forceApply) setSyncBadge("syncing", "Lade…");
       fetch(FIREBASE_DB_URL + "?t=" + Date.now(), { cache: "no-store" })
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (data !== undefined) {
-            applyCloudData(data, forceApply);
-            if (forceApply) {
-              showToast(`🟢 Abgeglichen (${ACTIVE_ROOM})`);
-            }
+        .then(res => {
+          if (res.status === 401 || res.status === 403) {
+            setSyncBadge("offline", "Regel fehlt");
+            return undefined;
           }
+          return res.ok ? res.json() : null;
+        })
+        .then(data => {
+          if (data !== undefined) applyCloudData(data, forceApply);
         })
         .catch(() => setSyncBadge("offline", "Offline"));
     }
 
     function startLiveSync() {
-      if (syncEventSource) {
-        try { syncEventSource.close(); } catch (e) {}
-        syncEventSource = null;
-      }
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
-      }
-      if (!navigator.onLine) {
-        setSyncBadge("offline", "Offline");
-        return;
-      }
+      if (syncEventSource) { try { syncEventSource.close(); } catch (e) {} syncEventSource = null; }
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (!navigator.onLine) { setSyncBadge("offline", "Offline"); return; }
       setSyncBadge("syncing", "Verbinde…");
       fetchCloudOnce();
-      // Zuverlässiger 3-Sekunden-Live-Abgleich auf Handys (falls EventSource im Mobilfunk schläft)
       pollTimer = setInterval(() => {
         if (document.visibilityState === "visible" && navigator.onLine && !isUploading) {
           if (pendingUpload) pushToCloud();
           else fetchCloudOnce();
         }
-      }, 3000);
+      }, 2500);
       try {
         syncEventSource = new EventSource(FIREBASE_DB_URL);
         syncEventSource.addEventListener("put", (e) => {
           try {
             const msg = JSON.parse(e.data);
-            if (msg.path === "/") {
-              applyCloudData(msg.data);
-            } else {
-              fetchCloudOnce();
-            }
+            if (msg.path === "/") applyCloudData(msg.data);
+            else fetchCloudOnce();
           } catch (err) {}
         });
         syncEventSource.addEventListener("patch", () => fetchCloudOnce());
-        syncEventSource.onerror = () => {
-          // Kein Problem: der 3-Sekunden-Abgleich hält die Liste trotzdem live!
-        };
       } catch (e) {}
     }
 
-    window.addEventListener("online", () => {
-      if (pendingUpload) pushToCloud();
-      startLiveSync();
-    });
-    window.addEventListener("offline", () => {
-      setSyncBadge("offline", "Offline");
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && navigator.onLine) {
-        if (pendingUpload) pushToCloud();
-        else fetchCloudOnce();
-      }
-    });
-
-    function parsePrice(val) {
-      if (val === null || val === undefined || val === "") return null;
-      if (typeof val === "number") return isFinite(val) && val >= 0 ? Math.round(val * 10000) / 10000 : null;
-      const cleaned = String(val).replace(/[€\-+]/g, "").replace(/\s+/g, "").replace(",", ".");
-      if (!cleaned) return null;
-      const num = parseFloat(cleaned);
-      return isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : null;
-    }
-
-    function formatEuro(num) {
-      return num.toFixed(2).replace(".", ",") + " €";
-    }
-
-    function formatQtyInput(raw) {
-      const s = String(raw || "").trim();
-      if (!s) return "";
-      if (/^\d+(?:[.,]\d+)?$/.test(s)) return s + "x";
-      return s;
-    }
-
-    function getQtyMultiplier(qtyStr) {
-      if (!qtyStr) return 1;
-      const m = String(qtyStr).trim().match(/^(\d+(?:[.,]\d+)?)/);
-      if (!m) return 1;
-      const n = parseFloat(m[1].replace(",", "."));
-      return isFinite(n) && n > 0 ? n : 1;
-    }
-
-    function isCreditItem(item) {
-      return item && (item.cat === "pfand" || item.cat === "kl_pfand");
-    }
-
-    function getItemLineTotal(item) {
-      const p = parsePrice(item.price);
-      if (p === null) return 0;
-      const total = Math.round(p * getQtyMultiplier(item.qty) * 100) / 100;
-      return isCreditItem(item) ? -Math.abs(total) : total;
-    }
-
-    function rememberPrice(name, price) {
-      const key = name.trim().toLowerCase();
-      if (!key || price === null) return;
-      if (!state.priceMemory) state.priceMemory = { aldi: {}, kaufland: {} };
-      if (!state.priceMemory[currentStore]) state.priceMemory[currentStore] = {};
-      state.priceMemory[currentStore][key] = price;
-    }
-
-    function getRememberedPrice(name) {
-      const key = name.trim().toLowerCase();
-      if (!key || !state.priceMemory || !state.priceMemory[currentStore]) return null;
-      const val = state.priceMemory[currentStore][key];
-      return typeof val === "number" ? val : null;
-    }
-
-    function rememberCategory(name, catId) {
-      const key = name.trim().toLowerCase();
-      if (!key || !catId) return;
-      // Angebote & Pfand nicht als dauerhafte Stamm-Kategorie überschreiben
-      if (catId === "angebote_food" || catId === "pfand" || catId === "kl_pfand") return;
-      if (!state.categoryMemory) state.categoryMemory = { aldi: {}, kaufland: {} };
-      if (!state.categoryMemory[currentStore]) state.categoryMemory[currentStore] = {};
-      state.categoryMemory[currentStore][key] = catId;
-    }
-
-    function getRememberedCategory(name) {
-      const key = name.trim().toLowerCase();
-      if (!key || !state.categoryMemory || !state.categoryMemory[currentStore]) return null;
-      const catId = state.categoryMemory[currentStore][key];
-      if (!catId) return null;
-      const validIds = new Set(state.routes[currentStore].map(c => c.id));
-      return validIds.has(catId) ? catId : null;
-    }
-
-    function guessCategory(text) {
-      const lower = text.trim().toLowerCase();
-      if (!lower) return "sonstiges";
-      // 0. Vom Nutzer selbst gelernte Kategorie hat IMMER oberste Priorität!
-      const learned = getRememberedCategory(lower);
-      if (learned) return learned;
-      const validIds = new Set(state.routes[currentStore].map(c => c.id));
-      // 1. Alles mit "TK" vorne (oder "Tiefkühl" / eindeutige TK-Artikel) hat IMMER Vorrang -> Tiefkühlware!
-      if (/^(tk\b|tk-|t\.k\.)/.test(lower) || lower.includes("tiefkühl") || lower.includes("tiefkuehl") || lower.includes("kartoffeltaschen") || lower.includes("nuggets")) {
-        if (validIds.has("tiefkuehl")) return "tiefkuehl";
-        if (validIds.has("kl_tiefkuehl")) return "kl_tiefkuehl";
-      }
-      // 2. Feinkost-Salate (enthalten "salat", gehören aber NICHT zu Obst & Gemüse!)
-      if (lower.includes("fleischsalat") || lower.includes("kartoffelsalat") || lower.includes("nudelsalat") || lower.includes("eiersalat") || lower.includes("heringssalat") || lower.includes("geflügelsalat")) {
-        if (validIds.has("wurst")) return "wurst";
-        if (validIds.has("kl_kuehlwaren")) return "kl_kuehlwaren";
-      }
-      // 3. Pizzateig (enthält "pizza" und evtl. "tomate", gehört aber zu Grundnahrung / Reis & Nudeln!)
-      if (lower.includes("pizzateig")) {
-        if (validIds.has("grundnahrung")) return "grundnahrung";
-        if (validIds.has("kl_reis_nudeln")) return "kl_reis_nudeln";
-      }
-      for (const [catId, words] of Object.entries(KEYWORDS)) {
-        if (!validIds.has(catId)) continue;
-        if (words.some(w => lower.includes(w))) {
-          return catId;
+    // Kryptografisch fairer Zufallswürfel (1..6) – garantiert unmanipulierbar
+    function rollFairDie() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        const limit = Math.floor(0x100000000 / 6) * 6;
+        while (true) {
+          window.crypto.getRandomValues(arr);
+          if (arr[0] < limit) return (arr[0] % 6) + 1;
         }
       }
-      return "sonstiges";
+      return Math.floor(Math.random() * 6) + 1;
     }
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2000);
-    }
+    // Offizielle Kniffel-Punkteberechnung
+    function calcScore(catId, dice) {
+      if (!dice || dice.some(d => d < 1 || d > 6)) return 0;
+      const counts = [0, 0, 0, 0, 0, 0, 0];
+      let sum = 0;
+      dice.forEach(d => { counts[d]++; sum += d; });
 
-    function updateStoreTheme() {
-      const isKaufland = currentStore === "kaufland";
-      document.body.classList.toggle("store-kaufland", isKaufland);
-      document.getElementById("tabAldi").classList.toggle("active", !isKaufland);
-      document.getElementById("tabKaufland").classList.toggle("active", isKaufland);
-      const themeMeta = document.querySelector('meta[name="theme-color"]');
-      if (themeMeta) {
-        themeMeta.setAttribute("content", isKaufland ? "#e10915" : "#00539f");
+      switch (catId) {
+        case "ones":   return counts[1] * 1;
+        case "twos":   return counts[2] * 2;
+        case "threes": return counts[3] * 3;
+        case "fours":  return counts[4] * 4;
+        case "fives":  return counts[5] * 5;
+        case "sixes":  return counts[6] * 6;
+        case "threeK": return counts.some(c => c >= 3) ? sum : 0;
+        case "fourK":  return counts.some(c => c >= 4) ? sum : 0;
+        case "fullH":  return (counts.includes(3) && counts.includes(2)) ? 25 : 0;
+        case "smStr": {
+          const has = n => counts[n] > 0;
+          if ((has(1)&&has(2)&&has(3)&&has(4)) || (has(2)&&has(3)&&has(4)&&has(5)) || (has(3)&&has(4)&&has(5)&&has(6))) return 30;
+          return 0;
+        }
+        case "lgStr": {
+          const has = n => counts[n] > 0;
+          if ((has(1)&&has(2)&&has(3)&&has(4)&&has(5)) || (has(2)&&has(3)&&has(4)&&has(5)&&has(6))) return 40;
+          return 0;
+        }
+        case "kniffel": return counts.some(c => c === 5) ? 50 : 0;
+        case "chance":  return sum;
       }
+      return 0;
     }
 
-    function populateCatSelect() {
-      const sel = document.getElementById("selectCat");
-      const currentVal = sel.value;
-      sel.innerHTML = "";
-      state.routes[currentStore].forEach((cat, idx) => {
-        const opt = document.createElement("option");
-        opt.value = cat.id;
-        opt.textContent = `${idx + 1}. ${cat.name}`;
-        sel.appendChild(opt);
+    // Nur mathematisch gültige Werte für "Nur Block (echte Würfel)" – verhindert Schummeln
+    function getValidPadValues(catId) {
+      const faceMap = { ones: 1, twos: 2, threes: 3, fours: 4, fives: 5, sixes: 6 };
+      if (faceMap[catId]) {
+        const f = faceMap[catId];
+        return [0, f, f*2, f*3, f*4, f*5];
+      }
+      if (catId === "fullH") return [25, 0];
+      if (catId === "smStr") return [30, 0];
+      if (catId === "lgStr") return [40, 0];
+      if (catId === "kniffel") return [50, 0];
+      // Pasch / Chance: 0 oder 5..30
+      const vals = [0];
+      for (let v = 5; v <= 30; v++) vals.push(v);
+      return vals;
+    }
+
+    function getPlayerTotals(player) {
+      let upper = 0;
+      let lower = 0;
+      let filled = 0;
+      CATEGORIES.forEach(c => {
+        const v = player.scores[c.id];
+        if (typeof v === "number") {
+          filled++;
+          if (c.section === "upper") upper += v;
+          else lower += v;
+        }
       });
-      if (currentVal && state.routes[currentStore].some(c => c.id === currentVal)) {
-        sel.value = currentVal;
-      } else {
-        sel.value = "sonstiges";
-      }
+      const bonus = upper >= 63 ? 35 : 0;
+      return { upper, bonus, upperTotal: upper + bonus, lower, grand: upper + bonus + lower, filled };
     }
 
-    function addItem(name, qty, catId, priceVal, priceMode, isOffer, learnCategory) {
-      const trimmed = name.trim();
-      if (!trimmed) return;
-      const mult = getQtyMultiplier(qty);
-      const parsedPrice = parsePrice(priceVal);
-      const offerFlag = Boolean(isOffer) || catId === "angebote_food";
-      const finalCat = catId || (offerFlag ? "angebote_food" : guessCategory(trimmed));
-      const isCredit = finalCat === "pfand" || finalCat === "kl_pfand";
-      let unitPrice = null;
+    function isGameOver() {
+      return state.players.every(p => getPlayerTotals(p).filled === CATEGORIES.length);
+    }
 
-      if (learnCategory && !offerFlag && !isCredit) {
-        rememberCategory(trimmed, finalCat);
-      }
-
-      if (parsedPrice !== null) {
-        // Wenn Nutzer "Gesamtpreis" für z. B. 2x Eier eingegeben hat, auf Stückpreis umrechnen
-        if (priceMode === "total" && mult > 1) {
-          unitPrice = Math.round((parsedPrice / mult) * 10000) / 10000;
-        } else {
-          unitPrice = parsedPrice;
-        }
-        // Angebotspreis & Pfandbon überschreiben NICHT den normalen Stamm-Preis im Gedächtnis
-        if (!offerFlag && !isCredit) {
-          rememberPrice(trimmed, Math.round(unitPrice * 100) / 100);
-        }
-      } else if (!isCredit) {
-        unitPrice = getRememberedPrice(trimmed);
-      }
-
-      state.items[currentStore].push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        name: trimmed,
-        qty: formatQtyInput(qty),
-        cat: finalCat,
-        price: unitPrice,
-        isOffer: offerFlag,
-        done: false
-      });
+    function resetGame(keepMode = true) {
+      aiBusy = false;
+      state.players = buildPlayers(state.humanNames, state.includeAstrid, state.mode);
+      state.turnIdx = 0;
+      state.rollsUsed = 0;
+      state.dice = [0, 0, 0, 0, 0];
+      state.held = [false, false, false, false, false];
       saveState();
-      renderAll();
+      document.getElementById("syncStatus").addEventListener("click", () => fetchCloudOnce(true));
+    window.addEventListener("online", () => { if (pendingUpload) pushToCloud(); startLiveSync(); });
+    window.addEventListener("offline", () => setSyncBadge("offline", "Offline"));
+
+    renderAll();
+    startLiveSync();
     }
 
-    function toggleItem(id) {
-      const item = state.items[currentStore].find(i => i.id === id);
-      if (!item) return;
-      item.done = !item.done;
-      saveState();
-      renderAll();
+    function doRoll() {
+      if (state.mode !== "game" || aiBusy || isGameOver()) return;
+      const current = state.players[state.turnIdx];
+      if (current.isAI || state.rollsUsed >= 3) return;
+
+      performRollStep();
     }
 
-    function deleteItem(id, e) {
-      e.stopPropagation();
-      state.items[currentStore] = state.items[currentStore].filter(i => i.id !== id);
-      saveState();
-      renderAll();
-    }
-
-    function createItemRow(item) {
-      const isOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
-      const row = document.createElement("div");
-      row.className = "item-row" + (item.done ? " checked" : "") + (isOffer ? " is-offer" : "");
-      row.addEventListener("click", () => toggleItem(item.id));
-
-      const circle = document.createElement("div");
-      circle.className = "checkbox-circle";
-      circle.textContent = item.done ? "✓" : "";
-
-      const text = document.createElement("div");
-      text.className = "item-text";
-      if (item.qty) {
-        const q = document.createElement("span");
-        q.className = "item-qty";
-        q.textContent = item.qty;
-        text.appendChild(q);
-      }
-      text.appendChild(document.createTextNode(item.name));
-      if (isOffer) {
-        const badge = document.createElement("span");
-        badge.className = "offer-badge";
-        badge.textContent = "Angebot";
-        text.appendChild(badge);
-      }
-
-      const priceBtn = document.createElement("button");
-      const unitPrice = parsePrice(item.price);
-      if (unitPrice !== null) {
-        const mult = getQtyMultiplier(item.qty);
-        const lineTotal = getItemLineTotal(item);
-        const credit = isCreditItem(item);
-        priceBtn.className = "price-pill" + (credit ? " credit" : "");
-        priceBtn.textContent = formatEuro(lineTotal);
-        priceBtn.title = credit
-          ? "Pfand-Abzug (wird von der Summe abgezogen)"
-          : (mult !== 1 ? `${mult} × ${formatEuro(unitPrice)} (antippen zum Ändern)` : "Preis ändern");
-      } else {
-        priceBtn.className = "price-pill empty";
-        priceBtn.textContent = isCreditItem(item) ? "- €" : "+ €";
-        priceBtn.title = isCreditItem(item) ? "Pfand-Gutschrift eintragen" : "Preis eintragen";
-      }
-      priceBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openPriceModal(item.id);
-      });
-
-      const del = document.createElement("button");
-      del.className = "btn-del";
-      del.title = "Löschen";
-      del.textContent = "×";
-      del.addEventListener("click", (e) => deleteItem(item.id, e));
-
-      row.appendChild(circle);
-      row.appendChild(text);
-      row.appendChild(priceBtn);
-      row.appendChild(del);
-      return row;
-    }
-
-    function renderAll() {
-      updateStoreTheme();
-      populateCatSelect();
-
-      // Badges
-      document.getElementById("badgeAldi").textContent = state.items.aldi.filter(i => !i.done).length;
-      document.getElementById("badgeKaufland").textContent = state.items.kaufland.filter(i => !i.done).length;
-
-      const items = state.items[currentStore];
-      const openItems = items.filter(i => !i.done);
-      const doneItems = items.filter(i => i.done);
-
-      // Progress & Budget
-      const pBox = document.getElementById("progressBox");
-      const bBar = document.getElementById("budgetBar");
-      if (items.length > 0) {
-        pBox.style.display = "flex";
-        document.getElementById("progressText").textContent = `${doneItems.length} von ${items.length} im Wagen`;
-        document.getElementById("progressFill").style.width = `${Math.round((doneItems.length / items.length) * 100)}%`;
-
-        const sumCart = doneItems.reduce((acc, it) => acc + getItemLineTotal(it), 0);
-        const sumTotal = items.reduce((acc, it) => acc + getItemLineTotal(it), 0);
-        bBar.style.display = "grid";
-        document.getElementById("sumCart").textContent = formatEuro(sumCart);
-        document.getElementById("sumTotal").textContent = formatEuro(sumTotal);
-      } else {
-        pBox.style.display = "none";
-        bBar.style.display = "none";
-      }
-
-      // Ansicht-Umschalter aktualisieren
-      document.getElementById("btnShowAllCats").classList.toggle("active", showAllCategories);
-      document.getElementById("btnShowFilledCats").classList.toggle("active", !showAllCategories);
-
-      // Open Items grouped by store walking route
-      const listContainer = document.getElementById("listContainer");
-      listContainer.innerHTML = "";
-
-      if (openItems.length === 0 && !showAllCategories) {
-        const empty = document.createElement("div");
-        empty.className = "empty-box";
-        empty.innerHTML = items.length > 0
-          ? `<div class="emoji">🎉</div><strong>Alles eingepackt!</strong><br>Du kannst direkt zur Kasse gehen.`
-          : `<div class="emoji">📝</div><strong>Noch nichts auf dem Zettel</strong><br>Tippe oben einfach einen Artikel ein.`;
-        listContainer.appendChild(empty);
-      } else {
-        if (openItems.length === 0 && items.length > 0) {
-          const doneBanner = document.createElement("div");
-          doneBanner.className = "empty-box";
-          doneBanner.style.marginBottom = "12px";
-          doneBanner.style.padding = "18px 14px";
-          doneBanner.innerHTML = `<div class="emoji" style="font-size:1.6rem;margin-bottom:4px;">🎉</div><strong>Alles eingepackt!</strong> Du kannst direkt zur Kasse gehen.`;
-          listContainer.appendChild(doneBanner);
+    function performRollStep() {
+      for (let i = 0; i < 5; i++) {
+        if (!state.held[i] || state.rollsUsed === 0) {
+          state.dice[i] = rollFairDie();
+          spinTurns[i].x += 1 + Math.floor(Math.random() * 2);
+          spinTurns[i].y += 1 + Math.floor(Math.random() * 2);
         }
+      }
+      state.rollsUsed++;
+      state.rollingAnim = true;
+      saveState();
+      document.getElementById("syncStatus").addEventListener("click", () => fetchCloudOnce(true));
+    window.addEventListener("online", () => { if (pendingUpload) pushToCloud(); startLiveSync(); });
+    window.addEventListener("offline", () => setSyncBadge("offline", "Offline"));
 
-        const route = state.routes[currentStore];
-        route.forEach((cat, idx) => {
-          const catItems = openItems.filter(i => i.cat === cat.id);
-          const isEmpty = catItems.length === 0;
-          if (isEmpty && !showAllCategories) return;
+    renderAll();
+    startLiveSync();
+      setTimeout(() => { state.rollingAnim = false; }, 800);
+    }
 
-          const sec = document.createElement("section");
-          sec.className = "cat-section"
-            + (cat.id === "angebote_food" ? " offer-section" : "")
-            + (isEmpty ? " empty-cat" : "");
+    function toggleHold(idx) {
+      if (state.mode !== "game" || aiBusy) return;
+      const current = state.players[state.turnIdx];
+      if (current.isAI || state.rollsUsed === 0 || state.rollsUsed >= 3) return;
+      state.held[idx] = !state.held[idx];
+      saveState();
+      renderDice();
+    }
 
-          const head = document.createElement("div");
-          head.className = "cat-header";
+    function scoreInGame(catId) {
+      if (state.mode !== "game" || aiBusy || state.rollsUsed === 0) return;
+      const current = state.players[state.turnIdx];
+      if (current.isAI || typeof current.scores[catId] === "number") return;
 
-          const titleSpan = document.createElement("span");
-          titleSpan.textContent = cat.name;
+      const pts = calcScore(catId, state.dice);
+      if (pts === 0) {
+        const cat = CATEGORIES.find(c => c.id === catId);
+        if (!confirm(`"${cat.name}" wirklich mit 0 Punkten streichen?`)) return;
+      }
+      commitScore(current, catId, pts);
+    }
 
-          const rightBox = document.createElement("div");
-          rightBox.className = "cat-header-right";
+    function commitScore(player, catId, pts) {
+      player.scores[catId] = pts;
+      state.rollsUsed = 0;
+      state.dice = [0, 0, 0, 0, 0];
+      state.held = [false, false, false, false, false];
 
-          const stepSpan = document.createElement("span");
-          stepSpan.className = "cat-step";
-          stepSpan.textContent = `Station ${idx + 1}`;
-
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "cat-quick-add";
-          addBtn.textContent = "+";
-          addBtn.title = `Artikel in „${cat.name}“ eintragen`;
-          const pickThisCategory = (e) => {
-            if (e) e.stopPropagation();
-            if (cat.id === "pfand" || cat.id === "kl_pfand") {
-              openPfandQuickModal(cat.id);
-              return;
-            }
-            selectCat.value = cat.id;
-            manualCatSelected = true;
-            if (cat.id === "angebote_food") {
-              isOfferMode = true;
-              btnOfferToggle.classList.add("active");
-            } else {
-              isOfferMode = false;
-              btnOfferToggle.classList.remove("active");
-            }
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            setTimeout(() => inputName.focus(), 180);
-          };
-          addBtn.addEventListener("click", pickThisCategory);
-          if (isEmpty) {
-            head.addEventListener("click", pickThisCategory);
+      if (!isGameOver()) {
+        // Nächster Spieler, der noch freie Felder hat
+        for (let step = 1; step <= state.players.length; step++) {
+          const next = (state.turnIdx + step) % state.players.length;
+          if (getPlayerTotals(state.players[next]).filled < CATEGORIES.length) {
+            state.turnIdx = next;
+            break;
           }
+        }
+      }
+      saveState();
+      document.getElementById("syncStatus").addEventListener("click", () => fetchCloudOnce(true));
+    window.addEventListener("online", () => { if (pendingUpload) pushToCloud(); startLiveSync(); });
+    window.addEventListener("offline", () => setSyncBadge("offline", "Offline"));
 
-          rightBox.appendChild(stepSpan);
-          rightBox.appendChild(addBtn);
-          head.appendChild(titleSpan);
-          head.appendChild(rightBox);
-          sec.appendChild(head);
+    renderAll();
+    startLiveSync();
 
-          catItems.forEach(item => sec.appendChild(createItemRow(item)));
-          listContainer.appendChild(sec);
-        });
+      if (state.mode === "game" && !isGameOver() && state.players[state.turnIdx].isAI) {
+        runAstridTurn();
+      }
+    }
+
+    // Faire, sichtbare KI-Strategie für Astrid (ohne Schummeln!)
+    function runAstridTurn() {
+      aiBusy = true;
+      const astrid = state.players[state.turnIdx];
+      renderTurnBar();
+
+      const stepDelay = 850;
+      setTimeout(() => {
+        performRollStep(); // Wurf 1
+        setTimeout(() => {
+          if (astridShouldStop(astrid)) {
+            pickAstridCategory(astrid);
+            return;
+          }
+          astridChooseHolds(astrid);
+          renderDice();
+          setTimeout(() => {
+            performRollStep(); // Wurf 2
+            setTimeout(() => {
+              if (astridShouldStop(astrid)) {
+                pickAstridCategory(astrid);
+                return;
+              }
+              astridChooseHolds(astrid);
+              renderDice();
+              setTimeout(() => {
+                performRollStep(); // Wurf 3
+                setTimeout(() => {
+                  pickAstridCategory(astrid);
+                }, 650);
+              }, stepDelay);
+            }, 450);
+          }, stepDelay);
+        }, 450);
+      }, 650);
+    }
+
+    function astridShouldStop(astrid) {
+      if (typeof astrid.scores.kniffel !== "number" && calcScore("kniffel", state.dice) === 50) return true;
+      if (typeof astrid.scores.lgStr !== "number" && calcScore("lgStr", state.dice) === 40) return true;
+      return false;
+    }
+
+    function astridChooseHolds(astrid) {
+      const counts = [0,0,0,0,0,0,0];
+      state.dice.forEach(d => counts[d]++);
+
+      // Große/Kleine Straße schon fast fertig?
+      const uniq = [...new Set(state.dice)].sort();
+      if (typeof astrid.scores.lgStr !== "number" || typeof astrid.scores.smStr !== "number") {
+        if (uniq.length >= 4) {
+          const seen = new Set();
+          state.held = state.dice.map(d => {
+            if (!seen.has(d)) { seen.add(d); return true; }
+            return false;
+          });
+          return;
+        }
       }
 
-      // Done Items
-      const doneSec = document.getElementById("doneSection");
-      const doneCont = document.getElementById("doneContainer");
-      doneCont.innerHTML = "";
-      if (doneItems.length > 0) {
-        doneSec.style.display = "block";
-        document.getElementById("doneTitle").textContent = `✅ Im Wagen (${doneItems.length})`;
-        doneItems.forEach(item => doneCont.appendChild(createItemRow(item)));
+      // Sonst die häufigste (oder höchste bei Gleichstand) Augenzahl halten
+      let bestFace = 6, bestCount = 0;
+      for (let f = 6; f >= 1; f--) {
+        if (counts[f] > bestCount) { bestCount = counts[f]; bestFace = f; }
+      }
+      state.held = state.dice.map(d => d === bestFace);
+    }
+
+    function pickAstridCategory(astrid) {
+      const open = CATEGORIES.filter(c => typeof astrid.scores[c.id] !== "number");
+      let bestCat = open[0].id;
+      let bestWeight = -1;
+
+      open.forEach(c => {
+        const pts = calcScore(c.id, state.dice);
+        let weight = pts;
+        // Oben mit >= 3 gleichen extra belohnen für den 35er-Bonus
+        const faceIdx = ["ones","twos","threes","fours","fives","sixes"].indexOf(c.id);
+        if (faceIdx >= 0 && pts >= (faceIdx + 1) * 3) weight += 12;
+        if (pts === 0) {
+          // Wenn man streichen muss, lieber 1er/2er/Kniffel opfern statt Chance
+          weight = c.id === "ones" ? -0.1 : c.id === "twos" ? -0.2 : c.id === "kniffel" ? -0.3 : -5;
+        }
+        if (weight > bestWeight) {
+          bestWeight = weight;
+          bestCat = c.id;
+        }
+      });
+
+      aiBusy = false;
+      commitScore(astrid, bestCat, calcScore(bestCat, state.dice));
+    }
+
+    // Pad-Modus (echte Würfel auf dem Tisch)
+    let pickerTarget = null;
+    function openPadPicker(playerIdx, catId) {
+      const player = state.players[playerIdx];
+      if (typeof player.scores[catId] === "number") return; // Gesperrt, kein Nachbessern!
+      const cat = CATEGORIES.find(c => c.id === catId);
+      pickerTarget = { playerIdx, catId };
+      document.getElementById("pickerTitle").textContent = `${player.name} – ${cat.name}`;
+      document.getElementById("pickerDesc").textContent = `Wähle das echte Ergebnis (${cat.sub}). Nach dem Eintragen ist das Feld fest gesichert.`;
+
+      const grid = document.getElementById("pickerGrid");
+      grid.innerHTML = "";
+      const vals = getValidPadValues(catId);
+      vals.forEach(v => {
+        const btn = document.createElement("button");
+        btn.className = "picker-btn" + (v === 0 ? " zero" : "");
+        btn.textContent = v === 0 ? "0 (Streichen)" : v;
+        btn.addEventListener("click", () => {
+          closePicker();
+          state.turnIdx = playerIdx;
+          commitScore(player, catId, v);
+        });
+        grid.appendChild(btn);
+      });
+      document.getElementById("pickerModal").classList.add("open");
+    }
+
+    function closePicker() {
+      document.getElementById("pickerModal").classList.remove("open");
+      pickerTarget = null;
+    }
+
+    // Rendering
+    function renderAll() {
+      document.getElementById("tabGame").classList.toggle("active", state.mode === "game");
+      document.getElementById("tabPad").classList.toggle("active", state.mode === "pad");
+      document.getElementById("diceTray").style.display = state.mode === "game" ? "block" : "none";
+      document.getElementById("rollsDots").style.display = state.mode === "game" ? "flex" : "none";
+
+      renderWinner();
+      renderTurnBar();
+      if (state.mode === "game") renderDice();
+      renderTable();
+    }
+
+    function renderWinner() {
+      const box = document.getElementById("winnerBanner");
+      if (!isGameOver()) {
+        box.style.display = "none";
+        return;
+      }
+      const ranked = state.players
+        .map(p => ({ name: p.name, total: getPlayerTotals(p).grand }))
+        .sort((a, b) => b.total - a.total);
+      const topScore = ranked[0].total;
+      const winners = ranked.filter(r => r.total === topScore).map(r => r.name).join(" & ");
+      box.style.display = "block";
+      box.innerHTML = `<h3>🏆 Spiel beendet – ${winners} gewinnt mit ${topScore} Punkten!</h3>
+        <div style="font-size:0.88rem;">Tippe oben auf „↻ Neu“ für die nächste Runde.</div>`;
+    }
+
+    function renderTurnBar() {
+      const who = document.getElementById("turnWho");
+      const sub = document.getElementById("turnSub");
+      if (isGameOver()) {
+        who.textContent = "Runde abgeschlossen!";
+        sub.textContent = "Alle Felder ausgefüllt.";
       } else {
-        doneSec.style.display = "none";
+        const cur = state.players[state.turnIdx];
+        who.textContent = `${cur.name} ist dran`;
+        if (state.mode === "pad") {
+          sub.textContent = "Mit echten Würfeln würfeln & Ergebnis ins freie Feld eintragen.";
+        } else if (cur.isAI) {
+          sub.textContent = "Astrid würfelt gerade fair …";
+        } else if (state.rollsUsed === 0) {
+          sub.textContent = "Tippe auf „Würfeln“ für deinen 1. Wurf.";
+        } else if (state.rollsUsed < 3) {
+          sub.textContent = `Wurf ${state.rollsUsed} von 3 – Würfel halten oder Feld eintragen.`;
+        } else {
+          sub.textContent = "3. Wurf erledigt – bitte jetzt ein grünes Feld eintragen (oder streichen).";
+        }
       }
+
+      const dots = document.querySelectorAll("#rollsDots .roll-dot");
+      dots.forEach((d, idx) => d.classList.toggle("used", idx < state.rollsUsed));
     }
 
-    // Route Modal
-    function openRouteModal() {
-      const storeLabel = currentStore === "aldi" ? "Aldi Nord" : "Kaufland";
-      document.getElementById("routeModalTitle").textContent = `Laufroute – ${storeLabel}`;
-      renderRouteModalList();
-      document.getElementById("routeModal").classList.add("open");
+    function buildCubeElement(idx) {
+      const scene = document.createElement("div");
+      scene.className = "die-scene";
+      scene.addEventListener("click", () => toggleHold(idx));
+
+      const cube = document.createElement("div");
+      cube.className = "die-cube";
+      for (let f = 1; f <= 6; f++) {
+        const face = document.createElement("div");
+        face.className = "die-face f" + f;
+        const pips = PIP_POSITIONS[f];
+        for (let cell = 0; cell < 9; cell++) {
+          const p = document.createElement("div");
+          p.className = "pip";
+          if (pips.includes(cell)) {
+            const dot = document.createElement("div");
+            dot.className = "pip-dot";
+            p.appendChild(dot);
+          }
+          face.appendChild(p);
+        }
+        cube.appendChild(face);
+      }
+      scene.appendChild(cube);
+
+      const tag = document.createElement("div");
+      tag.className = "held-tag";
+      tag.textContent = "Fest";
+      tag.style.display = "none";
+      scene.appendChild(tag);
+
+      return scene;
     }
 
-    function renderRouteModalList() {
-      const box = document.getElementById("routeList");
+    function renderDice() {
+      const row = document.getElementById("diceRow");
+      if (row.children.length !== 5) {
+        row.innerHTML = "";
+        for (let i = 0; i < 5; i++) row.appendChild(buildCubeElement(i));
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const val = state.dice[i];
+        const scene = row.children[i];
+        const cube = scene.querySelector(".die-cube");
+        const tag = scene.querySelector(".held-tag");
+
+        scene.classList.toggle("empty", val === 0);
+        scene.classList.toggle("held", val > 0 && state.held[i]);
+        cube.style.opacity = val === 0 ? "0" : "1";
+        tag.style.display = (val > 0 && state.held[i]) ? "block" : "none";
+
+        if (val > 0) {
+          const rot = FACE_ROT[val];
+          const rx = rot.x + spinTurns[i].x * 360;
+          const ry = rot.y + spinTurns[i].y * 360;
+          requestAnimationFrame(() => {
+            cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+          });
+        } else {
+          cube.style.transform = "rotateX(25deg) rotateY(25deg)";
+        }
+      }
+
+      const btn = document.getElementById("btnRoll");
+      const cur = state.players[state.turnIdx];
+      const canRoll = !isGameOver() && !cur.isAI && state.rollsUsed < 3;
+      btn.disabled = !canRoll;
+      btn.textContent = state.rollsUsed >= 3 ? "Bitte Feld wählen ↓" : `🎲 Würfeln (${state.rollsUsed + 1} / 3)`;
+    }
+
+    function renderTable() {
+      const tbl = document.getElementById("scoreTable");
+      tbl.innerHTML = "";
+
+      const thead = document.createElement("thead");
+      const hRow = document.createElement("tr");
+      hRow.innerHTML = `<th>Feld</th>`;
+      state.players.forEach((p, idx) => {
+        const th = document.createElement("th");
+        th.textContent = p.name;
+        if (idx === state.turnIdx && !isGameOver()) th.className = "active-col";
+        hRow.appendChild(th);
+      });
+      thead.appendChild(hRow);
+      tbl.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+
+      const addSummaryRow = (label, fn, cls = "section-row") => {
+        const tr = document.createElement("tr");
+        tr.className = cls;
+        tr.innerHTML = `<td>${label}</td>`;
+        state.players.forEach(p => {
+          const td = document.createElement("td");
+          td.textContent = fn(getPlayerTotals(p));
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      };
+
+      const renderCatRow = (cat) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${cat.name}<span class="cat-sub">${cat.sub}</span></td>`;
+
+        state.players.forEach((p, pIdx) => {
+          const td = document.createElement("td");
+          td.className = "score-cell";
+          const val = p.scores[cat.id];
+
+          if (typeof val === "number") {
+            const span = document.createElement("span");
+            span.className = "locked-val" + (val === 0 ? " zero" : "");
+            span.textContent = val === 0 ? "0" : val;
+            td.appendChild(span);
+          } else if (state.mode === "game" && pIdx === state.turnIdx && !p.isAI && state.rollsUsed > 0 && !isGameOver()) {
+            const preview = calcScore(cat.id, state.dice);
+            const btn = document.createElement("button");
+            btn.className = "cell-btn " + (preview > 0 ? "preview-good" : "preview-zero");
+            btn.textContent = preview > 0 ? `+${preview}` : "0";
+            btn.addEventListener("click", () => scoreInGame(cat.id));
+            td.appendChild(btn);
+          } else if (state.mode === "pad" && !isGameOver()) {
+            const btn = document.createElement("button");
+            btn.className = "cell-btn";
+            btn.textContent = "+";
+            btn.addEventListener("click", () => openPadPicker(pIdx, cat.id));
+            td.appendChild(btn);
+          } else {
+            td.textContent = "–";
+            td.style.color = "#cbd5e1";
+          }
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      };
+
+      CATEGORIES.filter(c => c.section === "upper").forEach(renderCatRow);
+      addSummaryRow("Zwischensumme oben", t => `${t.upper} / 63`);
+      addSummaryRow("Bonus (+35 ab 63)", t => t.bonus > 0 ? "+35" : "0");
+      addSummaryRow("Gesamt oberer Teil", t => t.upperTotal);
+
+      CATEGORIES.filter(c => c.section === "lower").forEach(renderCatRow);
+      addSummaryRow("Gesamt unterer Teil", t => t.lower);
+      addSummaryRow("🏆 Endstand", t => t.grand, "total-row");
+
+      tbl.appendChild(tbody);
+    }
+
+    // Spieler-Modal
+    let tempNames = [];
+    function openPlayersModal() {
+      tempNames = [...state.humanNames];
+      document.getElementById("chkAstrid").checked = state.includeAstrid;
+      document.getElementById("astridToggleRow").style.display = state.mode === "game" ? "flex" : "none";
+      renderPlayerInputs();
+      document.getElementById("playersModal").classList.add("open");
+    }
+
+    function renderPlayerInputs() {
+      const box = document.getElementById("playerInputs");
       box.innerHTML = "";
-      const route = state.routes[currentStore];
-      route.forEach((cat, idx) => {
+      tempNames.forEach((name, idx) => {
         const row = document.createElement("div");
-        row.className = "route-item";
-
-        const label = document.createElement("div");
-        label.innerHTML = `<span class="route-num">${idx + 1}</span>${cat.name}`;
-
-        const arrows = document.createElement("div");
-        arrows.className = "route-arrows";
-
-        const up = document.createElement("button");
-        up.className = "arrow-btn";
-        up.textContent = "↑";
-        up.disabled = idx === 0;
-        up.addEventListener("click", () => {
-          [route[idx - 1], route[idx]] = [route[idx], route[idx - 1]];
-          saveState();
-          renderRouteModalList();
-          renderAll();
-        });
-
-        const down = document.createElement("button");
-        down.className = "arrow-btn";
-        down.textContent = "↓";
-        down.disabled = idx === route.length - 1;
-        down.addEventListener("click", () => {
-          [route[idx + 1], route[idx]] = [route[idx], route[idx + 1]];
-          saveState();
-          renderRouteModalList();
-          renderAll();
-        });
-
-        arrows.appendChild(up);
-        arrows.appendChild(down);
-        row.appendChild(label);
-        row.appendChild(arrows);
+        row.className = "player-input-row";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = name;
+        inp.placeholder = `Spieler ${idx + 1}`;
+        inp.addEventListener("input", (e) => { tempNames[idx] = e.target.value; });
+        row.appendChild(inp);
         box.appendChild(row);
       });
     }
 
-    function closeRouteModal() {
-      document.getElementById("routeModal").classList.remove("open");
-    }
-
-    // Price Modal
-    function updateModalPriceModeUI() {
-      const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
-      const bar = document.getElementById("modalPriceModeBar");
-      if (!item) { bar.classList.remove("visible"); return; }
-      const mult = getQtyMultiplier(item.qty);
-      const val = parsePrice(document.getElementById("priceModalInput").value);
-      if (mult > 1 && val !== null) {
-        bar.classList.add("visible");
-        const btnTotal = document.getElementById("modalModeTotal");
-        const btnUnit = document.getElementById("modalModeUnit");
-        btnTotal.textContent = `Gesamt: ${formatEuro(val)}`;
-        btnUnit.textContent = `Je Stück (×${mult}): ${formatEuro(val * mult)}`;
-        btnTotal.classList.toggle("active", modalPriceMode === "total");
-        btnUnit.classList.toggle("active", modalPriceMode === "unit");
-      } else {
-        bar.classList.remove("visible");
-      }
-    }
-
-    function openPfandQuickModal(catId) {
-      editingPriceItemId = null;
-      quickPfandCatId = catId;
-      document.getElementById("priceModalTitle").textContent = "♻️ Pfandbon eintragen";
-      document.getElementById("priceModalHint").textContent = "Einfach nur den Pfandbetrag in Euro eintippen (z. B. 4,25) – wird automatisch abgezogen.";
-      document.getElementById("modalPriceModeBar").classList.remove("visible");
-      document.getElementById("modalCatSelect").style.display = "none";
-      document.getElementById("modalOfferToggle").style.display = "none";
-      document.getElementById("btnClearPrice").textContent = "Abbrechen";
-      const inp = document.getElementById("priceModalInput");
-      inp.value = "";
-      document.getElementById("priceModal").classList.add("open");
-      setTimeout(() => { inp.focus(); }, 50);
-    }
-
-    function openPriceModal(itemId) {
-      const item = state.items[currentStore].find(i => i.id === itemId);
-      if (!item) return;
-      quickPfandCatId = null;
-      editingPriceItemId = itemId;
-      const mult = getQtyMultiplier(item.qty);
-      const credit = isCreditItem(item);
-      const catSel = document.getElementById("modalCatSelect");
-      catSel.innerHTML = "";
-      state.routes[currentStore].forEach((cat, idx) => {
-        const opt = document.createElement("option");
-        opt.value = cat.id;
-        opt.textContent = `${idx + 1}. ${cat.name}`;
-        catSel.appendChild(opt);
-      });
-      catSel.value = state.routes[currentStore].some(c => c.id === item.cat) ? item.cat : "sonstiges";
-      catSel.style.display = "block";
-      document.getElementById("modalOfferToggle").style.display = credit ? "none" : "block";
-      document.getElementById("btnClearPrice").textContent = "Löschen";
-      document.getElementById("priceModalTitle").textContent = mult > 1
-        ? `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.qty} ${item.name}`
-        : `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.name}`;
-      document.getElementById("priceModalHint").textContent = credit
-        ? "Pfandbetrag in Euro (z. B. 4,25) – wird automatisch als Abzug von der Summe gerechnet."
-        : "Preis oder Kategorie ändern – beides wird automatisch für nächstes Mal gemerkt.";
-      const inp = document.getElementById("priceModalInput");
-      const curTotal = parsePrice(item.price) !== null ? Math.abs(getItemLineTotal(item)) : null;
-      modalPriceMode = "total";
-      modalIsOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
-      document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
-      inp.value = curTotal !== null ? curTotal.toFixed(2).replace(".", ",") : "";
-      updateModalPriceModeUI();
-      document.getElementById("priceModal").classList.add("open");
-      setTimeout(() => { inp.focus(); inp.select(); }, 50);
-    }
-
-    function closePriceModal() {
-      editingPriceItemId = null;
-      quickPfandCatId = null;
-      document.getElementById("priceModal").classList.remove("open");
-    }
-
-    function savePriceModal() {
-      if (quickPfandCatId !== null) {
-        const val = parsePrice(document.getElementById("priceModalInput").value);
-        if (val !== null && val > 0) {
-          addItem("Pfandbon", "", quickPfandCatId, val, "total", false);
-        }
-        closePriceModal();
-        return;
-      }
-      if (editingPriceItemId === null) return;
-      const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
-      if (!item) { closePriceModal(); return; }
-      const mult = getQtyMultiplier(item.qty);
-      const val = parsePrice(document.getElementById("priceModalInput").value);
-      const oldCat = item.cat;
-      const chosenCat = document.getElementById("modalCatSelect").value || oldCat;
-      item.isOffer = modalIsOffer;
-      item.cat = chosenCat;
-      if (modalIsOffer && chosenCat !== "angebote_food" && oldCat !== "angebote_food") {
-        // Nutzer hat explizit Angebot aktiviert und keine andere Kategorie gewählt
-      }
-      let movedAndLearned = false;
-      if (chosenCat !== oldCat) {
-        rememberCategory(item.name, chosenCat);
-        movedAndLearned = chosenCat !== "angebote_food" && chosenCat !== "pfand" && chosenCat !== "kl_pfand";
-      }
-      if (val === null) {
-        item.price = null;
-      } else if (modalPriceMode === "total" && mult > 1) {
-        item.price = Math.round((val / mult) * 10000) / 10000;
-        if (!modalIsOffer && !isCreditItem(item)) rememberPrice(item.name, Math.round((val / mult) * 100) / 100);
-      } else {
-        item.price = val;
-        if (!modalIsOffer && !isCreditItem(item)) rememberPrice(item.name, val);
-      }
-      saveState();
-      renderAll();
-      closePriceModal();
-      if (movedAndLearned) {
-        showToast("✅ Verschoben & gemerkt!");
-      }
-    }
-
-    // URL-Import: Wenn ein geteilter Zettel per Link (z. B. über WhatsApp) geöffnet wird
-    function encodeShareData(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let bin = "";
-      bytes.forEach(b => { bin += String.fromCharCode(b); });
-      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-
-    function decodeShareData(str) {
-      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
-      while (b64.length % 4) b64 += "=";
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }
-
-    function checkIncomingSharedList() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const raw = params.get("zettel");
-        if (!raw) return;
-        const data = decodeShareData(raw);
-        if (!data || !Array.isArray(data.items)) return;
-
-        const targetStore = data.store === "kaufland" ? "kaufland" : "aldi";
-        currentStore = targetStore;
-        const validIds = new Set(state.routes[targetStore].map(c => c.id));
-
-        const imported = data.items.map((it, idx) => {
-          const name = String(it.n || "").trim();
-          const qty = String(it.q || "").trim();
-          const cat = validIds.has(it.c) ? it.c : guessCategory(name);
-          const price = parsePrice(it.p);
-          if (price !== null) rememberPrice(name, price);
-          return {
-            id: Date.now() + idx,
-            name,
-            qty,
-            cat,
-            price: price !== null ? price : getRememberedPrice(name),
-            done: false
-          };
-        }).filter(it => it.name);
-
-        if (imported.length > 0) {
-          state.items[targetStore] = imported;
-          state.rev = (state.rev || 0) + 1;
-          state.updatedAt = Date.now();
-          pendingUpload = true;
-          saveLocalOnly();
-          pushToCloud();
-          // URL sauber aufräumen, damit ein Neuladen nichts doppelt lädt
-          const cleanUrl = window.location.origin + window.location.pathname + (ACTIVE_ROOM !== "volker_ise" ? `?liste=${encodeURIComponent(ACTIVE_ROOM)}` : "");
-          window.history.replaceState({}, document.title, cleanUrl);
-          setTimeout(() => showToast(`✅ Zettel geladen (${imported.length} Artikel)!`), 300);
-          return true;
-        }
-      } catch (e) {}
-      return false;
-    }
-
-    // Share / Send sorted list (mit direktem App-Link auf GitHub Pages!)
-    function shareList() {
-      const storeLabel = currentStore === "aldi" ? "Aldi Nord" : "Kaufland";
-      const openItems = state.items[currentStore].filter(i => !i.done);
-      if (openItems.length === 0) {
-        showToast("Die Liste ist gerade leer.");
-        return;
-      }
-
-      let lines = [`🛒 Einkaufszettel – ${storeLabel} (${openItems.length} Artikel):`, ""];
-      let openSum = 0;
-      state.routes[currentStore].forEach(cat => {
-        const catItems = openItems.filter(i => i.cat === cat.id);
-        if (catItems.length === 0) return;
-        lines.push(cat.name);
-        catItems.forEach(i => {
-          const p = parsePrice(i.price);
-          const lineTotal = getItemLineTotal(i);
-          openSum += lineTotal;
-          const priceTxt = p !== null ? ` (${formatEuro(lineTotal)})` : "";
-          lines.push(`  • ${i.qty ? i.qty + " " : ""}${i.name}${priceTxt}`);
-        });
-        lines.push("");
-      });
-      if (openSum > 0) {
-        lines.push(`💶 Geschätzt gesamt: ${formatEuro(openSum)}`);
-        lines.push("");
-      }
-
-      let shareUrl = "";
-      if (window.location.protocol.startsWith("http")) {
-        const payload = {
-          store: currentStore,
-          items: openItems.map(i => {
-            const obj = { n: i.name, q: i.qty, c: i.cat };
-            const p = parsePrice(i.price);
-            if (p !== null) obj.p = p;
-            return obj;
-          })
-        };
-        const base = window.location.origin + window.location.pathname;
-        const roomParam = ACTIVE_ROOM !== "volker_ise" ? `liste=${encodeURIComponent(ACTIVE_ROOM)}&` : "";
-        shareUrl = `${base}?${roomParam}zettel=${encodeShareData(payload)}`;
-        lines.push("👉 Direkt in der App öffnen & abhaken:");
-        lines.push(shareUrl);
-      }
-
-      const text = lines.join("\n").trim();
-
-      if (navigator.share) {
-        navigator.share({ title: `Einkaufszettel ${storeLabel}`, text }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(text).then(() => showToast("Liste & Link kopiert!"));
-      } else {
-        showToast("Kopieren nicht verfügbar.");
-      }
-    }
-
-    // Event Listeners
-    document.getElementById("tabAldi").addEventListener("click", () => {
-      currentStore = "aldi";
-      manualCatSelected = false;
-      saveState(true);
-      renderAll();
+    document.getElementById("btnAddPlayer").addEventListener("click", () => {
+      if (tempNames.length < 4) { tempNames.push("Spieler " + (tempNames.length + 1)); renderPlayerInputs(); }
+    });
+    document.getElementById("btnRemovePlayer").addEventListener("click", () => {
+      if (tempNames.length > 1) { tempNames.pop(); renderPlayerInputs(); }
+    });
+    document.getElementById("btnSavePlayers").addEventListener("click", () => {
+      state.humanNames = tempNames.map((n, i) => n.trim() || `Spieler ${i + 1}`);
+      state.includeAstrid = document.getElementById("chkAstrid").checked;
+      document.getElementById("playersModal").classList.remove("open");
+      resetGame();
+    });
+    document.getElementById("btnPlayers").addEventListener("click", openPlayersModal);
+    document.getElementById("btnClosePlayers").addEventListener("click", () => {
+      document.getElementById("playersModal").classList.remove("open");
     });
 
-    document.getElementById("tabKaufland").addEventListener("click", () => {
-      currentStore = "kaufland";
-      manualCatSelected = false;
-      saveState(true);
-      renderAll();
+    document.getElementById("btnClosePicker").addEventListener("click", closePicker);
+    document.getElementById("pickerModal").addEventListener("click", (e) => {
+      if (e.target.id === "pickerModal") closePicker();
     });
 
-    const inputName = document.getElementById("inputName");
-    const inputQty = document.getElementById("inputQty");
-    const inputPrice = document.getElementById("inputPrice");
-    const selectCat = document.getElementById("selectCat");
+    document.getElementById("btnRoll").addEventListener("click", doRoll);
 
-    function updateAddPriceModeUI() {
-      const bar = document.getElementById("addPriceModeBar");
-      const mult = getQtyMultiplier(inputQty.value);
-      const val = parsePrice(inputPrice.value);
-      if (mult > 1 && val !== null) {
-        bar.classList.add("visible");
-        const btnTotal = document.getElementById("addModeTotal");
-        const btnUnit = document.getElementById("addModeUnit");
-        btnTotal.textContent = `Gesamt: ${formatEuro(val)}`;
-        btnUnit.textContent = `Je Stück (×${mult}): ${formatEuro(val * mult)}`;
-        btnTotal.classList.toggle("active", addPriceMode === "total");
-        btnUnit.classList.toggle("active", addPriceMode === "unit");
-      } else {
-        bar.classList.remove("visible");
-      }
-    }
-
-    inputName.addEventListener("input", () => {
-      if (!manualCatSelected) {
-        selectCat.value = guessCategory(inputName.value);
-      }
-      if (!manualPriceEdited) {
-        const mem = getRememberedPrice(inputName.value);
-        if (mem !== null) {
-          inputPrice.value = mem.toFixed(2).replace(".", ",");
-          addPriceMode = "unit"; // Gemerkter Preis ist immer der Stückpreis
-        } else {
-          inputPrice.value = "";
-        }
-        updateAddPriceModeUI();
+    document.getElementById("tabGame").addEventListener("click", () => {
+      if (state.mode === "game") return;
+      if (confirm("In den Würfel-Spielmodus wechseln und ein neues Spiel starten?")) {
+        state.mode = "game";
+        resetGame();
       }
     });
 
-    inputQty.addEventListener("input", updateAddPriceModeUI);
-
-    inputPrice.addEventListener("input", () => {
-      manualPriceEdited = inputPrice.value.trim().length > 0;
-      if (manualPriceEdited) {
-        addPriceMode = "total"; // Selbst eingetippt: sicherer Standard = Gesamtpreis (nichts heimlich verdoppeln!)
-      }
-      updateAddPriceModeUI();
-    });
-
-    document.getElementById("addModeTotal").addEventListener("click", () => {
-      addPriceMode = "total";
-      updateAddPriceModeUI();
-    });
-
-    document.getElementById("addModeUnit").addEventListener("click", () => {
-      addPriceMode = "unit";
-      updateAddPriceModeUI();
-    });
-
-    const btnOfferToggle = document.getElementById("btnOfferToggle");
-
-    btnOfferToggle.addEventListener("click", () => {
-      isOfferMode = !isOfferMode;
-      btnOfferToggle.classList.toggle("active", isOfferMode);
-      if (isOfferMode) {
-        selectCat.value = "angebote_food";
-        manualCatSelected = true;
-      } else {
-        manualCatSelected = false;
-        selectCat.value = guessCategory(inputName.value);
+    document.getElementById("tabPad").addEventListener("click", () => {
+      if (state.mode === "pad") return;
+      if (confirm("In den Modus „Nur Block (echte Würfel)“ wechseln und ein neues Spiel starten?")) {
+        state.mode = "pad";
+        resetGame();
       }
     });
 
-    selectCat.addEventListener("change", () => {
-      manualCatSelected = true;
-      if (selectCat.value === "angebote_food") {
-        isOfferMode = true;
-        btnOfferToggle.classList.add("active");
-      }
+    document.getElementById("btnNew").addEventListener("click", () => {
+      if (confirm("Wirklich ein komplett neues Spiel starten?")) resetGame();
     });
 
-    function handleAdd() {
-      const isPfandCat = selectCat.value === "pfand" || selectCat.value === "kl_pfand";
-      let itemName = inputName.value.trim();
-      if (!itemName && isPfandCat && inputPrice.value.trim()) {
-        itemName = "Pfandbon";
-      }
-      if (!itemName) {
-        inputName.focus();
-        return;
-      }
-      addItem(itemName, inputQty.value, selectCat.value, inputPrice.value, addPriceMode, isOfferMode, manualCatSelected);
-      inputName.value = "";
-      inputQty.value = "";
-      inputPrice.value = "";
-      manualCatSelected = false;
-      manualPriceEdited = false;
-      isOfferMode = false;
-      btnOfferToggle.classList.remove("active");
-      addPriceMode = "total";
-      updateAddPriceModeUI();
-      selectCat.value = "sonstiges";
-      inputName.focus();
-    }
+    document.getElementById("syncStatus").addEventListener("click", () => fetchCloudOnce(true));
+    window.addEventListener("online", () => { if (pendingUpload) pushToCloud(); startLiveSync(); });
+    window.addEventListener("offline", () => setSyncBadge("offline", "Offline"));
 
-    document.getElementById("btnAdd").addEventListener("click", handleAdd);
-    inputName.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
-    inputQty.addEventListener("keydown", (e) => { if (e.key === "Enter") inputName.focus(); });
-    inputPrice.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
-
-    document.getElementById("priceModalInput").addEventListener("input", updateModalPriceModeUI);
-    document.getElementById("modalModeTotal").addEventListener("click", () => {
-      modalPriceMode = "total";
-      updateModalPriceModeUI();
-    });
-    document.getElementById("modalModeUnit").addEventListener("click", () => {
-      modalPriceMode = "unit";
-      updateModalPriceModeUI();
-    });
-    document.getElementById("modalOfferToggle").addEventListener("click", () => {
-      modalIsOffer = !modalIsOffer;
-      document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
-      const catSel = document.getElementById("modalCatSelect");
-      if (modalIsOffer) {
-        catSel.value = "angebote_food";
-      } else if (catSel.value === "angebote_food" && editingPriceItemId !== null) {
-        const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
-        if (item) catSel.value = guessCategory(item.name);
-      }
-    });
-
-    document.getElementById("modalCatSelect").addEventListener("change", () => {
-      const catSel = document.getElementById("modalCatSelect");
-      if (catSel.value === "angebote_food") {
-        modalIsOffer = true;
-        document.getElementById("modalOfferToggle").classList.add("active");
-      }
-    });
-
-    document.getElementById("btnClosePrice").addEventListener("click", closePriceModal);
-    document.getElementById("btnSavePrice").addEventListener("click", savePriceModal);
-    document.getElementById("btnClearPrice").addEventListener("click", () => {
-      document.getElementById("priceModalInput").value = "";
-      savePriceModal();
-    });
-    document.getElementById("priceModalInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") savePriceModal();
-    });
-    document.getElementById("priceModal").addEventListener("click", (e) => {
-      if (e.target.id === "priceModal") closePriceModal();
-    });
-
-    document.getElementById("btnClearDone").addEventListener("click", () => {
-      state.items[currentStore] = state.items[currentStore].filter(i => !i.done);
-      saveState();
-      renderAll();
-      showToast("Erledigte geleert!");
-    });
-
-    document.getElementById("btnRoute").addEventListener("click", openRouteModal);
-    document.getElementById("btnRouteBottom").addEventListener("click", openRouteModal);
-    document.getElementById("btnCloseRoute").addEventListener("click", closeRouteModal);
-    document.getElementById("btnCloseRouteFoot").addEventListener("click", closeRouteModal);
-    document.getElementById("routeModal").addEventListener("click", (e) => {
-      if (e.target.id === "routeModal") closeRouteModal();
-    });
-
-    document.getElementById("syncStatus").addEventListener("click", () => {
-      fetchCloudOnce(true);
-    });
-
-    document.getElementById("btnShare").addEventListener("click", shareList);
-
-    document.getElementById("btnShowAllCats").addEventListener("click", () => {
-      showAllCategories = true;
-      try { localStorage.setItem("einkaufszettel_show_all_cats", "true"); } catch (e) {}
-      renderAll();
-    });
-
-    document.getElementById("btnShowFilledCats").addEventListener("click", () => {
-      showAllCategories = false;
-      try { localStorage.setItem("einkaufszettel_show_all_cats", "false"); } catch (e) {}
-      renderAll();
-    });
-
-    // Offline-Modus (Service Worker) registrieren
-    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    // Init
-    checkIncomingSharedList();
     renderAll();
     startLiveSync();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   </script>
 </body>
 </html>
