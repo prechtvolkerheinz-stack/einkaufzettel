@@ -1284,17 +1284,31 @@
     let syncTimer = null;
     let pollTimer = null;
 
+    function safeDbKey(name) {
+      return String(name || "").trim().toLowerCase().replace(/[.#$\[\]\/\\]/g, "_");
+    }
+
+    function sanitizeMemoryStore(mem) {
+      const out = { aldi: {}, kaufland: {} };
+      if (!mem || typeof mem !== "object") return out;
+      ["aldi", "kaufland"].forEach(store => {
+        const src = mem[store];
+        if (!src || typeof src !== "object") return;
+        for (const [k, v] of Object.entries(src)) {
+          const clean = safeDbKey(k);
+          if (clean) out[store][clean] = v;
+        }
+      });
+      return out;
+    }
+
     function migrateState(s) {
       if (!s) return s;
       let changed = false;
       if (!s.routes) s.routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES));
       if (!s.items) s.items = JSON.parse(JSON.stringify(DEMO_ITEMS));
-      if (!s.priceMemory) s.priceMemory = { aldi: {}, kaufland: {} };
-      if (!s.priceMemory.aldi) s.priceMemory.aldi = {};
-      if (!s.priceMemory.kaufland) s.priceMemory.kaufland = {};
-      if (!s.categoryMemory) s.categoryMemory = { aldi: {}, kaufland: {} };
-      if (!s.categoryMemory.aldi) s.categoryMemory.aldi = {};
-      if (!s.categoryMemory.kaufland) s.categoryMemory.kaufland = {};
+      s.priceMemory = sanitizeMemoryStore(s.priceMemory);
+      s.categoryMemory = sanitizeMemoryStore(s.categoryMemory);
 
       // Aldi Nord: Angebotskörbe sicherstellen
       if (Array.isArray(s.routes.aldi) && !s.routes.aldi.some(c => c.id === "angebote_food")) {
@@ -1406,8 +1420,8 @@
         updatedBy: CLIENT_ID,
         routes: state.routes,
         items: state.items,
-        priceMemory: state.priceMemory || { aldi: {}, kaufland: {} },
-        categoryMemory: state.categoryMemory || { aldi: {}, kaufland: {} }
+        priceMemory: sanitizeMemoryStore(state.priceMemory),
+        categoryMemory: sanitizeMemoryStore(state.categoryMemory)
       };
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
@@ -1650,7 +1664,7 @@
     }
 
     function rememberPrice(name, price) {
-      const key = name.trim().toLowerCase();
+      const key = safeDbKey(name);
       if (!key || price === null) return;
       if (!state.priceMemory) state.priceMemory = { aldi: {}, kaufland: {} };
       if (!state.priceMemory[currentStore]) state.priceMemory[currentStore] = {};
@@ -1658,14 +1672,14 @@
     }
 
     function getRememberedPrice(name) {
-      const key = name.trim().toLowerCase();
+      const key = safeDbKey(name);
       if (!key || !state.priceMemory || !state.priceMemory[currentStore]) return null;
       const val = state.priceMemory[currentStore][key];
       return typeof val === "number" ? val : null;
     }
 
     function rememberCategory(name, catId) {
-      const key = name.trim().toLowerCase();
+      const key = safeDbKey(name);
       if (!key || !catId) return;
       // Angebote & Pfand nicht als dauerhafte Stamm-Kategorie überschreiben
       if (catId === "angebote_food" || catId === "pfand" || catId === "kl_pfand") return;
@@ -1675,7 +1689,7 @@
     }
 
     function getRememberedCategory(name) {
-      const key = name.trim().toLowerCase();
+      const key = safeDbKey(name);
       if (!key || !state.categoryMemory || !state.categoryMemory[currentStore]) return null;
       const catId = state.categoryMemory[currentStore][key];
       if (!catId) return null;
