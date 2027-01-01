@@ -686,8 +686,8 @@
     }
 
     .checkbox-circle {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 2.5px solid #cbd5e1;
       flex-shrink: 0;
@@ -696,6 +696,7 @@
       justify-content: center;
       font-size: 1rem;
       color: #ffffff;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
 
@@ -1076,8 +1077,12 @@
         <button class="icon-btn" id="btnClosePrice">×</button>
       </div>
       <div class="modal-body">
-        <p class="modal-hint" id="priceModalHint">Preis in Euro (z. B. 1,49) – wird für nächstes Mal gemerkt.</p>
-        <input type="text" id="priceModalInput" class="price-modal-input" inputmode="decimal" placeholder="z. B. 1,49" />
+        <p class="modal-hint" id="priceModalHint">Name, Menge, Preis oder Kategorie ändern.</p>
+        <div class="add-row" id="modalNameRow" style="margin-bottom:10px;">
+          <input type="text" id="modalQtyInput" class="input-qty" placeholder="Menge" aria-label="Menge ändern" />
+          <input type="text" id="modalNameInput" class="input-name" placeholder="Artikelname" aria-label="Artikelname ändern" />
+        </div>
+        <input type="text" id="priceModalInput" class="price-modal-input" inputmode="decimal" placeholder="Preis in € (z. B. 1,49)" />
         <div class="price-mode-bar" id="modalPriceModeBar" style="margin-top:0; margin-bottom:12px;">
           <button type="button" class="mode-pill active" id="modalModeTotal">Gesamt</button>
           <button type="button" class="mode-pill" id="modalModeUnit">Je Stück</button>
@@ -1759,14 +1764,23 @@
       const isOffer = Boolean(item.isOffer) || item.cat === "angebote_food";
       const row = document.createElement("div");
       row.className = "item-row" + (item.done ? " checked" : "") + (isOffer ? " is-offer" : "");
-      row.addEventListener("click", () => toggleItem(item.id));
 
       const circle = document.createElement("div");
       circle.className = "checkbox-circle";
+      circle.title = item.done ? "Wieder auf den Zettel" : "Abhaken (in den Wagen)";
       circle.textContent = item.done ? "✓" : "";
+      circle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleItem(item.id);
+      });
 
       const text = document.createElement("div");
       text.className = "item-text";
+      text.title = "Antippen zum Ändern";
+      text.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openPriceModal(item.id, "name");
+      });
       if (item.qty) {
         const q = document.createElement("span");
         q.className = "item-qty";
@@ -1799,7 +1813,7 @@
       }
       priceBtn.addEventListener("click", (e) => {
         e.stopPropagation();
-        openPriceModal(item.id);
+        openPriceModal(item.id, "price");
       });
 
       const del = document.createElement("button");
@@ -2007,7 +2021,7 @@
       const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
       const bar = document.getElementById("modalPriceModeBar");
       if (!item) { bar.classList.remove("visible"); return; }
-      const mult = getQtyMultiplier(item.qty);
+      const mult = getQtyMultiplier(document.getElementById("modalQtyInput").value);
       const val = parsePrice(document.getElementById("priceModalInput").value);
       if (mult > 1 && val !== null) {
         bar.classList.add("visible");
@@ -2027,6 +2041,7 @@
       quickPfandCatId = catId;
       document.getElementById("priceModalTitle").textContent = "♻️ Pfandbon eintragen";
       document.getElementById("priceModalHint").textContent = "Einfach nur den Pfandbetrag in Euro eintippen (z. B. 4,25) – wird automatisch abgezogen.";
+      document.getElementById("modalNameRow").style.display = "none";
       document.getElementById("modalPriceModeBar").classList.remove("visible");
       document.getElementById("modalCatSelect").style.display = "none";
       document.getElementById("modalOfferToggle").style.display = "none";
@@ -2037,13 +2052,18 @@
       setTimeout(() => { inp.focus(); }, 50);
     }
 
-    function openPriceModal(itemId) {
+    function openPriceModal(itemId, focusTarget) {
       const item = state.items[currentStore].find(i => i.id === itemId);
       if (!item) return;
       quickPfandCatId = null;
       editingPriceItemId = itemId;
-      const mult = getQtyMultiplier(item.qty);
       const credit = isCreditItem(item);
+      document.getElementById("modalNameRow").style.display = "flex";
+      const qtyInp = document.getElementById("modalQtyInput");
+      const nameInp = document.getElementById("modalNameInput");
+      qtyInp.value = item.qty || "";
+      nameInp.value = item.name || "";
+
       const catSel = document.getElementById("modalCatSelect");
       catSel.innerHTML = "";
       state.routes[currentStore].forEach((cat, idx) => {
@@ -2055,13 +2075,13 @@
       catSel.value = state.routes[currentStore].some(c => c.id === item.cat) ? item.cat : "sonstiges";
       catSel.style.display = "block";
       document.getElementById("modalOfferToggle").style.display = credit ? "none" : "block";
-      document.getElementById("btnClearPrice").textContent = "Löschen";
-      document.getElementById("priceModalTitle").textContent = mult > 1
-        ? `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.qty} ${item.name}`
-        : `${credit ? "Pfand-Abzug" : "Bearbeiten"}: ${item.name}`;
+      document.getElementById("btnClearPrice").textContent = "Preis löschen";
+      document.getElementById("priceModalTitle").textContent = credit
+        ? `Pfand-Abzug: ${item.name}`
+        : `Artikel bearbeiten`;
       document.getElementById("priceModalHint").textContent = credit
-        ? "Pfandbetrag in Euro (z. B. 4,25) – wird automatisch als Abzug von der Summe gerechnet."
-        : "Preis oder Kategorie ändern – beides wird automatisch für nächstes Mal gemerkt.";
+        ? "Pfandbetrag in Euro (z. B. 4,25) – wird automatisch als Abzug gerechnet."
+        : "Name, Menge, Preis oder Kategorie ändern – wird direkt gespeichert.";
       const inp = document.getElementById("priceModalInput");
       const curTotal = parsePrice(item.price) !== null ? Math.abs(getItemLineTotal(item)) : null;
       modalPriceMode = "total";
@@ -2070,7 +2090,15 @@
       inp.value = curTotal !== null ? curTotal.toFixed(2).replace(".", ",") : "";
       updateModalPriceModeUI();
       document.getElementById("priceModal").classList.add("open");
-      setTimeout(() => { inp.focus(); inp.select(); }, 50);
+      setTimeout(() => {
+        if (focusTarget === "name") {
+          nameInp.focus();
+          nameInp.select();
+        } else {
+          inp.focus();
+          inp.select();
+        }
+      }, 50);
     }
 
     function closePriceModal() {
@@ -2091,15 +2119,20 @@
       if (editingPriceItemId === null) return;
       const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
       if (!item) { closePriceModal(); return; }
+
+      const newName = document.getElementById("modalNameInput").value.trim();
+      if (newName) {
+        item.name = newName;
+      }
+      const newQty = formatQtyInput(document.getElementById("modalQtyInput").value);
+      item.qty = newQty;
+
       const mult = getQtyMultiplier(item.qty);
       const val = parsePrice(document.getElementById("priceModalInput").value);
       const oldCat = item.cat;
       const chosenCat = document.getElementById("modalCatSelect").value || oldCat;
       item.isOffer = modalIsOffer;
       item.cat = chosenCat;
-      if (modalIsOffer && chosenCat !== "angebote_food" && oldCat !== "angebote_food") {
-        // Nutzer hat explizit Angebot aktiviert und keine andere Kategorie gewählt
-      }
       let movedAndLearned = false;
       if (chosenCat !== oldCat) {
         rememberCategory(item.name, chosenCat);
@@ -2367,6 +2400,13 @@
     inputQty.addEventListener("keydown", (e) => { if (e.key === "Enter") inputName.focus(); });
     inputPrice.addEventListener("keydown", (e) => { if (e.key === "Enter") handleAdd(); });
 
+    document.getElementById("modalQtyInput").addEventListener("input", updateModalPriceModeUI);
+    document.getElementById("modalNameInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") savePriceModal();
+    });
+    document.getElementById("modalQtyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") savePriceModal();
+    });
     document.getElementById("priceModalInput").addEventListener("input", updateModalPriceModeUI);
     document.getElementById("modalModeTotal").addEventListener("click", () => {
       modalPriceMode = "total";
