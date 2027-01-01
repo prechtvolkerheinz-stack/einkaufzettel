@@ -152,7 +152,7 @@
 
     .sync-pill.live .sync-dot { background: #4ade80; box-shadow: 0 0 6px #4ade80; }
     .sync-pill.syncing .sync-dot { background: #facc15; }
-    .sync-pill.offline .sync-dot { background: #cbd5e1; }
+    .sync-pill.offline .sync-dot { background: #f87171; box-shadow: 0 0 6px #f87171; }
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.18);
@@ -1277,7 +1277,7 @@
     let modalPriceMode = "total";
     let editingPriceItemId = null;
     let quickPfandCatId = null;
-    let pendingUpload = false;
+    let pendingUpload = Boolean(state.hasUnsavedChanges);
     let isUploading = false;
     let lastCloudSig = "";
     let syncEventSource = null;
@@ -1392,9 +1392,12 @@
     function pushToCloud() {
       if (!navigator.onLine) {
         pendingUpload = true;
-        setSyncBadge("offline", "Offline");
+        state.hasUnsavedChanges = true;
+        saveLocalOnly();
+        setSyncBadge("offline", "Lokal sicher");
         return;
       }
+      if (isUploading) return;
       isUploading = true;
       setSyncBadge("syncing", "Speichert…");
       const payload = {
@@ -1406,22 +1409,31 @@
         priceMemory: state.priceMemory || { aldi: {}, kaufland: {} },
         categoryMemory: state.categoryMemory || { aldi: {}, kaufland: {} }
       };
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
       fetch(FIREBASE_DB_URL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
       })
         .then(res => {
+          if (timeoutId) clearTimeout(timeoutId);
           if (!res.ok) throw new Error("HTTP " + res.status);
           lastCloudSig = `${CLIENT_ID}|${payload.rev}|${payload.updatedAt}`;
           pendingUpload = false;
+          state.hasUnsavedChanges = false;
+          saveLocalOnly();
           isUploading = false;
           setSyncBadge("live", "Live");
         })
         .catch(() => {
+          if (timeoutId) clearTimeout(timeoutId);
           pendingUpload = true;
+          state.hasUnsavedChanges = true;
+          saveLocalOnly();
           isUploading = false;
-          setSyncBadge("offline", "Offline");
+          setSyncBadge("offline", "Warte auf Netz");
         });
     }
 
@@ -1431,6 +1443,7 @@
         state.rev = (state.rev || 0) + 1;
         state.updatedAt = Date.now();
         pendingUpload = true;
+        state.hasUnsavedChanges = true;
       }
       saveLocalOnly();
       if (!skipCloud) {
@@ -1446,12 +1459,13 @@
         pushToCloud();
         return;
       }
-      if (!forceApply && remote.updatedBy === CLIENT_ID) {
-        setSyncBadge("live", "Live");
+      // WICHTIG: Ungesendete lokale Änderungen NIEMALS durch älteren Cloud-Stand überschreiben!
+      if (pendingUpload || state.hasUnsavedChanges || isUploading) {
+        if (!isUploading && navigator.onLine) pushToCloud();
         return;
       }
-      // Wenn wir gerade aktiv eine eigene Änderung hochladen, diese nicht unterbrechen
-      if (!forceApply && (pendingUpload || isUploading)) {
+      if (!forceApply && remote.updatedBy === CLIENT_ID) {
+        setSyncBadge("live", "Live");
         return;
       }
       const sig = `${remote.updatedBy || ""}|${remote.rev || 0}|${remote.updatedAt || 0}`;
@@ -1478,12 +1492,16 @@
         state.categoryMemory = merged.categoryMemory;
         state.rev = merged.rev;
         state.updatedAt = merged.updatedAt;
+        state.hasUnsavedChanges = false;
         lastCloudSig = sig;
         saveLocalOnly();
         renderAll();
         if (merged._migratedNow) {
           state.rev = (state.rev || 0) + 1;
           state.updatedAt = Date.now();
+          pendingUpload = true;
+          state.hasUnsavedChanges = true;
+          saveLocalOnly();
           pushToCloud();
         }
       }
@@ -1491,13 +1509,30 @@
     }
 
     function fetchCloudOnce(forceApply) {
+      if (pendingUpload || state.hasUnsavedChanges) {
+        if (!isUploading && navigator.onLine) {
+          pushToCloud();
+          if (forceApply) showToast("⬆️ Sende zuerst deine lokalen Änderungen…");
+        } else if (forceApply) {
+          showToast("📱 Lokal sicher gespeichert – warte auf Netz");
+        }
+        return;
+      }
       if (!navigator.onLine || (isUploading && !forceApply)) {
-        if (!navigator.onLine) setSyncBadge("offline", "Offline");
+        if (!navigator.onLine) setSyncBadge("offline", "Lokal sicher");
         return;
       }
       if (forceApply) setSyncBadge("syncing", "Lade…");
-      fetch(FIREBASE_DB_URL + "?t=" + Date.now(), { cache: "no-store" })
-        .then(res => res.ok ? res.json() : null)
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 8000) : null;
+      fetch(FIREBASE_DB_URL + "?t=" + Date.now(), {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      })
+        .then(res => {
+          if (timeoutId) clearTimeout(timeoutId);
+          return res.ok ? res.json() : null;
+        })
         .then(data => {
           if (data !== undefined) {
             applyCloudData(data, forceApply);
@@ -1506,7 +1541,10 @@
             }
           }
         })
-        .catch(() => setSyncBadge("offline", "Offline"));
+        .catch(() => {
+          if (timeoutId) clearTimeout(timeoutId);
+          setSyncBadge("offline", "Lokal sicher");
+        });
     }
 
     function startLiveSync() {
@@ -1519,21 +1557,27 @@
         pollTimer = null;
       }
       if (!navigator.onLine) {
-        setSyncBadge("offline", "Offline");
+        setSyncBadge("offline", "Lokal sicher");
         return;
       }
-      setSyncBadge("syncing", "Verbinde…");
-      fetchCloudOnce();
-      // Zuverlässiger 3-Sekunden-Live-Abgleich auf Handys (falls EventSource im Mobilfunk schläft)
+      // Falls noch ungesendete Änderungen auf dem Handy liegen (z. B. nach Neustart/Update), ZUERST hochladen!
+      if (pendingUpload || state.hasUnsavedChanges) {
+        pushToCloud();
+      } else {
+        setSyncBadge("syncing", "Verbinde…");
+        fetchCloudOnce();
+      }
+      // Zuverlässiger 3-Sekunden-Live-Abgleich auf Handys (inkl. Auto-Retry bei ungesendeten Änderungen)
       pollTimer = setInterval(() => {
         if (document.visibilityState === "visible" && navigator.onLine && !isUploading) {
-          if (pendingUpload) pushToCloud();
+          if (pendingUpload || state.hasUnsavedChanges) pushToCloud();
           else fetchCloudOnce();
         }
       }, 3000);
       try {
         syncEventSource = new EventSource(FIREBASE_DB_URL);
         syncEventSource.addEventListener("put", (e) => {
+          if (pendingUpload || state.hasUnsavedChanges || isUploading) return;
           try {
             const msg = JSON.parse(e.data);
             if (msg.path === "/") {
@@ -1543,7 +1587,9 @@
             }
           } catch (err) {}
         });
-        syncEventSource.addEventListener("patch", () => fetchCloudOnce());
+        syncEventSource.addEventListener("patch", () => {
+          if (!pendingUpload && !state.hasUnsavedChanges && !isUploading) fetchCloudOnce();
+        });
         syncEventSource.onerror = () => {
           // Kein Problem: der 3-Sekunden-Abgleich hält die Liste trotzdem live!
         };
