@@ -2414,12 +2414,19 @@
     btnOfferToggle.addEventListener("click", () => {
       isOfferMode = !isOfferMode;
       btnOfferToggle.classList.toggle("active", isOfferMode);
-      if (isOfferMode) {
-        selectCat.value = "angebote_food";
-        manualCatSelected = true;
+      if (currentStore === "aldi") {
+        if (isOfferMode) {
+          selectCat.value = "angebote_food";
+          manualCatSelected = true;
+        } else {
+          manualCatSelected = false;
+          selectCat.value = guessCategory(inputName.value);
+        }
       } else {
-        manualCatSelected = false;
-        selectCat.value = guessCategory(inputName.value);
+        // Bei Kaufland bleibt das Angebot in seiner echten Produkt-Kategorie (nur Rot-Blau markiert)
+        if (!manualCatSelected) {
+          selectCat.value = guessCategory(inputName.value);
+        }
       }
     });
 
@@ -2480,11 +2487,13 @@
       modalIsOffer = !modalIsOffer;
       document.getElementById("modalOfferToggle").classList.toggle("active", modalIsOffer);
       const catSel = document.getElementById("modalCatSelect");
-      if (modalIsOffer) {
-        catSel.value = "angebote_food";
-      } else if (catSel.value === "angebote_food" && editingPriceItemId !== null) {
-        const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
-        if (item) catSel.value = guessCategory(item.name);
+      if (currentStore === "aldi") {
+        if (modalIsOffer) {
+          catSel.value = "angebote_food";
+        } else if (catSel.value === "angebote_food" && editingPriceItemId !== null) {
+          const item = state.items[currentStore].find(i => i.id === editingPriceItemId);
+          if (item) catSel.value = guessCategory(item.name);
+        }
       }
     });
 
